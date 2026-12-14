@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0d1316" />
+  <title>Verdin Web — Diário, Retroativo e Mensal</title>
+  <style>
+    :root {
+      --bg-app: #0d1316;
+      --bg-card: #161f24;
+      --bg-card-2: #1c272d;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f6f8;
+      --muted: #9aa7b0;
+      --green-neon: #8ce61c;
+      --green-neon-dark: #162604;
+      --green-metric: #57e36b;
+      --red-metric: #ff4d4f;
+      --amber-metric: #ffb020;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+      --nav-height: 68px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(circle at 80% 0%, rgba(255, 70, 50, 0.24), transparent 42%),
+        radial-gradient(circle at 15% 15%, rgba(140, 230, 28, 0.08), transparent 35%),
+        var(--bg-app);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100dvh;
+      padding: 12px 12px calc(var(--nav-height) + 22px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px;
+      font-size: 12px;
+      color: var(--muted);
+      gap: 8px;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.06);
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #5c6870;
+    }
+
+    .live-pill.active .live-dot {
+      background: var(--green-neon);
+      box-shadow: 0 0 8px var(--green-neon);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      position: relative;
+    }
+
+    .card-header-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .icon-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(140, 230, 28, 0.14);
+      color: var(--green-neon);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .title-group h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .title-group p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .btn-icon {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 18px;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 8px;
+    }
+
+    .btn-icon:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .stats-3col-month {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .month-box {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+    }
+
+    .month-box-label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .month-box-val {
+      font-size: 15px;
+      font-weight: 800;
+      margin-top: 4px;
+      line-height: 1.15;
+    }
+
+    .val-rev { color: var(--green-metric); }
+    .val-exp { color: var(--red-metric); }
+    .val-pos { color: var(--green-neon); }
+    .val-neg { color: var(--red-metric); }
+
+    .stats-3col {
+      display: grid;
+      grid-template-columns: 0.85fr 1.1fr 1.15fr;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .mini-label {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-val {
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .today-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .today-col-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .today-money {
+      font-size: 19px;
+      font-weight: 800;
+      margin-top: 3px;
+    }
+
+    .today-money.profit { color: var(--green-metric); }
+    .today-money.expense { color: var(--red-metric); }
+
+    .today-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .app-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .app-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: #233038;
+      color: #e6eef3;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .app-chip.n99 { background: #ffd400; color: #161616; }
+    .app-chip.ifood { background: #ea1d2c; color: #fff; }
+    .app-chip.keeta { background: #14b866; color: #071910; }
+    .app-chip.verdin { background: rgba(140, 230, 28, 0.18); color: var(--green-neon); }
+
+    .cta-start {
+      width: 100%;
+      border: none;
+      border-radius: var(--radius-pill);
+      background: var(--green-neon);
+      color: var(--green-neon-dark);
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      padding: 15px 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(140, 230, 28, 0.22);
+    }
+
+    .cta-start.running {
+      background: #ffb020;
+      color: #1f1400;
+      box-shadow: 0 8px 24px rgba(255, 176, 32, 0.22);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      height: var(--nav-height);
+      background: #10171b;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 20;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn span.ico {
+      font-size: 17px;
+      line-height: 1;
+      padding: 3px 12px;
+      border-radius: 999px;
+    }
+
+    .nav-btn.active {
+      color: var(--green-neon);
+    }
+
+    .nav-btn.active span.ico {
+      background: rgba(140, 230, 28, 0.15);
+    }
+
+    .view {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr 0.8fr;
+      gap: 8px;
+      margin-top: 8px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field select {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 14px;
+      outline: none;
+      width: 100%;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--green-neon);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary-sm {
+      background: var(--green-neon);
+      color: var(--green-neon-dark);
+      border: none;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-del {
+      background: rgba(255, 77, 79, 0.14);
+      color: var(--red-metric);
+      border: 1px solid rgba(255, 77, 79, 0.3);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .summary-strip {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      gap: 8px;
+    }
+
+    .list-item:last-child {
+      border-bottom: none;
+    }
+
+    .bar-row {
+      margin-top: 10px;
+    }
+
+    .bar-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+
+    .bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-card-2);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--green-neon);
+      border-radius: 999px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: #233038;
+      color: var(--text);
+      border: 1px solid rgba(140, 230, 28, 0.4);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 50;
+      transition: transform 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="app-shell">
+    <div class="topbar">
+      <span id="clockText">14:07</span>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <input id="activeDateInput" type="date" style="background:var(--bg-card-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:3px 6px;font-size:11px;" onchange="onActiveDateChange()" title="Data selecionada (permite retroativo)" />
+        <div id="shiftPill" class="live-pill">
+          <span class="live-dot"></span>
+          <span id="shiftStatusText">Turno parado</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABA INÍCIO -->
+    <section id="view-inicio" class="view active">
+      <div class="card">
+        <div class="card-header-row">
+          <div style="display:flex;align-items:flex-start;gap:10px;">
+            <div class="icon-badge">📅</div>
+            <div class="title-group">
+              <h2>Resumo do Mês (<span id="monthLabel"></span>)</h2>
+              <p>Receitas e despesas separadas + lucro líquido mensal</p>
+            </div>
+          </div>
+          <input id="monthPicker" type="month" style="background:var(--bg-card-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:4px 6px;font-size:11px;" onchange="onMonthPickerChange()" />
+        </div>
+
+        <div class="stats-3col-month">
+          <div class="month-box">
+            <div class="month-box-label">Receitas do mês</div>
+            <div id="mRev" class="month-box-val val-rev">R$ 0,00</div>
+          </div>
+          <div class="month-box">
+            <div class="month-box-label">Despesas do mês</div>
+            <div id="mExp" class="month-box-val val-exp">R$ 0,00</div>
+          </div>
+          <div class="month-box">
+            <div class="month-box-label">Lucro do mês</div>
+            <div id="mProfit" class="month-box-val val-pos">R$ 0,00</div>
+          </div>
+        </div>
+
+        <div class="stats-3col">
+          <div>
+            <div class="mini-label">📦 corridas</div>
+            <div id="mRides" class="mini-val">0</div>
+          </div>
+          <div>
+            <div class="mini-label">🚗 rodados</div>
+            <div id="mKm" class="mini-val">0,0 km</div>
+          </div>
+          <div>
+            <div class="mini-label">🛣️ custo KM</div>
+            <div id="mKmCost" class="mini-val">R$ 0,00</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header-row">
+          <div class="title-group">
+            <h2>Dia selecionado: <span id="selectedDayText"></span></h2>
+            <p>Salvo por dia · mude a data no topo para lançar retroativo</p>
+          </div>
+          <button class="btn-icon" onclick="togglePrivacy()" title="Ocultar valores">👁</button>
+        </div>
+
+        <div class="today-head" style="margin-top:10px;">
+          <div>
+            <div class="today-col-label">Receitas</div>
+            <div id="dRev" class="today-money">R$ 0,00</div>
+          </div>
+          <div>
+            <div class="today-col-label">Despesas + KM</div>
+            <div id="dExp" class="today-money expense">R$ 0,00</div>
+          </div>
+          <div>
+            <div class="today-col-label">Lucro dia</div>
+            <div id="dProfit" class="today-money profit">R$ 0,00</div>
+          </div>
+        </div>
+        <div id="dMeta" class="today-meta">0 corridas · 0,0 km · 0h00</div>
+      </div>
+
+      <!-- ODÔMETRO DO TURNO -->
+      <div class="card">
+        <div class="card-header-row">
+          <div style="display:flex;align-items:flex-start;gap:10px;">
+            <div class="icon-badge">🛣️</div>
+            <div class="title-group">
+              <h2>Odômetro do Dia (KM)</h2>
+              <p>KM inicial e final para a data selecionada</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>KM Inicial</label>
+            <input id="odoStart" type="number" step="0.1" placeholder="Ex: 45210.0" oninput="previewOdometer()" />
+          </div>
+          <div class="field">
+            <label>KM Final</label>
+            <input id="odoEnd" type="number" step="0.1" placeholder="Ex: 45345.5" oninput="previewOdometer()" />
+          </div>
+        </div>
+
+        <div id="odoPreview" class="summary-strip">
+          Preencha KM inicial e final para calcular o total rodado e o custo do dia.
+        </div>
+
+        <button class="btn-primary-sm" style="margin-top:10px;width:100%;" onclick="applyOdometerShift()">
+          Registrar KM na Data Selecionada
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="title-group">
+          <h2>Apps suportados</h2>
+          <p>Lance receitas e corridas em 99 Food, Keeta, iFood e Verdin</p>
+        </div>
+        <div class="app-badges">
+          <span class="app-chip n99">99 Food</span>
+          <span class="app-chip keeta">Keeta</span>
+          <span class="app-chip ifood">iFood</span>
+          <span class="app-chip verdin">Verdin</span>
+        </div>
+      </div>
+
+      <button id="startBtn" class="cta-start" onclick="toggleShift()">
+        <span id="startIcon">▷</span>
+        <span id="startLabel">COMEÇAR TURNO</span>
+      </button>
+    </section>
+
+    <!-- ABA APPS / RECEITAS -->
+    <section id="view-apps" class="view">
+      <div class="card">
+        <h2 style="margin:0;font-size:16px;">Receitas e Corridas por App</h2>
+        <p style="margin:4px 0 6px;color:var(--muted);font-size:12px;">Data de lançamento: <strong id="appsDateLabel"></strong></p>
+
+        <!-- 99 Food -->
+        <div class="form-grid-3">
+          <div class="field">
+            <label><span class="app-chip n99">99 Food</span> Valor (R$)</label>
+            <input id="val99Food" type="number" step="0.01" placeholder="0,00" />
+          </div>
+          <div class="field">
+            <label>Nº corridas</label>
+            <input id="cnt99Food" type="number" step="1" min="0" placeholder="0" />
+          </div>
+          <button class="btn-primary-sm" onclick="addAppRevenue('99 Food', 'val99Food', 'cnt99Food')">Salvar</button>
+        </div>
+
+        <!-- Keeta -->
+        <div class="form-grid-3">
+          <div class="field">
+            <label><span class="app-chip keeta">Keeta</span> Valor (R$)</label>
+            <input id="valKeeta" type="number" step="0.01" placeholder="0,00" />
+          </div>
+          <div class="field">
+            <label>Nº corridas</label>
+            <input id="cntKeeta" type="number" step="1" min="0" placeholder="0" />
+          </div>
+          <button class="btn-primary-sm" onclick="addAppRevenue('Keeta', 'valKeeta', 'cntKeeta')">Salvar</button>
+        </div>
+
+        <!-- iFood -->
+        <div class="form-grid-3">
+          <div class="field">
+            <label><span class="app-chip ifood">iFood</span> Valor (R$)</label>
+            <input id="valIfood" type="number" step="0.01" placeholder="0,00" />
+          </div>
+          <div class="field">
+            <label>Nº corridas</label>
+            <input id="cntIfood" type="number" step="1" min="0" placeholder="0" />
+          </div>
+          <button class="btn-primary-sm" onclick="addAppRevenue('iFood', 'valIfood', 'cntIfood')">Salvar</button>
+        </div>
+
+        <!-- Verdin -->
+        <div class="form-grid-3">
+          <div class="field">
+            <label><span class="app-chip verdin">Verdin</span> Valor (R$)</label>
+            <input id="valVerdin" type="number" step="0.01" placeholder="0,00" />
+          </div>
+          <div class="field">
+            <label>Nº corridas</label>
+            <input id="cntVerdin" type="number" step="1" min="0" placeholder="0" />
+          </div>
+          <button class="btn-primary-sm" onclick="addAppRevenue('Verdin', 'valVerdin', 'cntVerdin')">Salvar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 6px;font-size:16px;">Receitas da Data (<span id="revListDate"></span>)</h2>
+        <div id="revenuesList"><p style="color:var(--muted);font-size:13px;margin:0;">Nenhuma receita nesta data.</p></div>
+      </div>
+    </section>
+
+    <!-- ABA DESPESAS -->
+    <section id="view-despesas" class="view">
+      <div class="card">
+        <h2 style="margin:0;font-size:16px;">Lançar Despesa (Atual ou Retroativa)</h2>
+        <p style="margin:4px 0 8px;color:var(--muted);font-size:12px;">Data de lançamento: <strong id="expDateLabel"></strong></p>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>Categoria</label>
+            <select id="expCategory">
+              <option>Combustível</option>
+              <option>Alimentação</option>
+              <option>Manutenção / Óleo</option>
+              <option>Plano / App / Taxa</option>
+              <option>Outros</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Valor (R$)</label>
+            <input id="expValue" type="number" step="0.01" placeholder="35,00" />
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:8px;">
+          <label>Descrição / Observação (opcional)</label>
+          <input id="expNote" type="text" placeholder="Ex: Abastecimento / troca de óleo" />
+        </div>
+
+        <button class="btn-primary-sm" style="margin-top:10px;width:100%;" onclick="addExpense()">
+          Adicionar Despesa
+        </button>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 6px;font-size:16px;">Despesas da Data (<span id="expListDate"></span>)</h2>
+        <div id="expensesList"><p style="color:var(--muted);font-size:13px;margin:0;">Nenhuma despesa nesta data.</p></div>
+      </div>
+    </section>
+
+    <!-- ABA ANÁLISE -->
+    <section id="view-analise" class="view">
+      <div class="card">
+        <h2 style="margin:0;font-size:16px;">Análise por App na Data (<span id="anaDateLabel"></span>)</h2>
+        <p style="margin:4px 0 10px;color:var(--muted);font-size:12px;">99 Food, Keeta, iFood e Verdin.</p>
+        <div id="appBreakdown"></div>
+        <button class="btn-secondary" style="margin-top:14px;width:100%;" onclick="exportMonthCsv()">Exportar Mês Selecionado (CSV)</button>
+      </div>
+    </section>
+
+    <!-- ABA AJUSTES -->
+    <section id="view-ajustes" class="view">
+      <div class="card">
+        <h2 style="margin:0;font-size:16px;">Custo do KM e Dados</h2>
+        <p style="margin:4px 0 8px;color:var(--muted);font-size:12px;">Custo por KM aplicado ao calcular despesas de deslocamento.</p>
+        <div class="form-grid">
+          <div class="field">
+            <label>Custo por KM (R$)</label>
+            <input id="cfgCostKm" type="number" step="0.05" value="0.65" />
+          </div>
+          <div class="field">
+            <label>Meta lucro/KM (R$)</label>
+            <input id="cfgGoalKm" type="number" step="0.10" value="1.50" />
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button class="btn-primary-sm" style="flex:1;" onclick="saveConfig()">Salvar</button>
+          <button class="btn-secondary" onclick="resetAllData()">Zerar tudo</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- BARRA INFERIOR -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="inicio" onclick="openTab('inicio')">
+      <span class="ico">🏠</span>
+      <span>Início</span>
+    </button>
+    <button class="nav-btn" data-tab="apps" onclick="openTab('apps')">
+      <span class="ico">📱</span>
+      <span>Apps</span>
+    </button>
+    <button class="nav-btn" data-tab="despesas" onclick="openTab('despesas')">
+      <span class="ico">💸</span>
+      <span>Despesas</span>
+    </button>
+    <button class="nav-btn" data-tab="analise" onclick="openTab('analise')">
+      <span class="ico">📊</span>
+      <span>Análise</span>
+    </button>
+    <button class="nav-btn" data-tab="ajustes" onclick="openTab('ajustes')">
+      <span class="ico">⚙</span>
+      <span>Ajustes</span>
+    </button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "verdin_daily_retro_v1";
+
+    function todayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function createEmptyDay() {
+      return {
+        gross: 0,
+        rides: 0,
+        expenses: 0,
+        km: 0,
+        kmCost: 0,
+        seconds: 0,
+        lastOdoStart: "",
+        revenues: [],
+        expensesList: [],
+        odoLogs: []
+      };
+    }
+
+    const defaultState = {
+      selectedDate: todayISO(),
+      selectedMonth: todayISO().slice(0, 7),
+      days: {}, // chave: "AAAA-MM-DD"
+      shiftRunning: false,
+      hiddenValues: false,
+      config: {
+        costPerKm: 0.65,
+        goalPerKm: 1.50
+      }
+    };
+
+    let state = loadState();
+    let timerId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          days: parsed.days || {},
+          config: { ...defaultState.config, ...(parsed.config || {}) }
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getDay(dateStr) {
+      if (!state.days[dateStr]) {
+        state.days[dateStr] = createEmptyDay();
+      }
+      return state.days[dateStr];
+    }
+
+    function fmtMoney(v) {
+      if (state.hiddenValues) return "R$ ••••";
+      return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function fmtKm(v) {
+      return v.toFixed(1).replace(".", ",") + " km";
+    }
+
+    function fmtDuration(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      return `${h}h${String(m).padStart(2, "0")}`;
+    }
+
+    function fmtDateBR(iso) {
+      const [y, m, d] = iso.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2300);
+    }
+
+    function openTab(tabName) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + tabName).classList.add("active");
+
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tabName);
+      });
+
+      if (tabName === "analise") renderAnalysis();
+      if (tabName === "ajustes") {
+        document.getElementById("cfgCostKm").value = state.config.costPerKm;
+        document.getElementById("cfgGoalKm").value = state.config.goalPerKm;
+      }
+    }
+
+    function onActiveDateChange() {
+      const val = document.getElementById("activeDateInput").value;
+      if (!val) return;
+      state.selectedDate = val;
+      state.selectedMonth = val.slice(0, 7);
+      document.getElementById("monthPicker").value = state.selectedMonth;
+      const day = getDay(state.selectedDate);
+      document.getElementById("odoStart").value = day.lastOdoStart !== "" ? day.lastOdoStart : "";
+      document.getElementById("odoEnd").value = "";
+      saveState();
+      renderAll();
+      previewOdometer();
+      showToast(`Data alterada para ${fmtDateBR(state.selectedDate)}`);
+    }
+
+    function onMonthPickerChange() {
+      const mVal = document.getElementById("monthPicker").value;
+      if (!mVal) return;
+      state.selectedMonth = mVal;
+      saveState();
+      renderMonthSummary();
+    }
+
+    function togglePrivacy() {
+      state.hiddenValues = !state.hiddenValues;
+      saveState();
+      renderAll();
+    }
+
+    function toggleShift() {
+      if (!state.shiftRunning) {
+        state.shiftRunning = true;
+        startTimer();
+        showToast("Turno iniciado");
+      } else {
+        state.shiftRunning = false;
+        stopTimer();
+        showToast("Turno pausado");
+      }
+      saveState();
+      renderShiftUI();
+    }
+
+    function startTimer() {
+      stopTimer();
+      timerId = setInterval(() => {
+        if (state.shiftRunning) {
+          const d = getDay(state.selectedDate);
+          d.seconds += 1;
+          if (d.seconds % 10 === 0) saveState();
+          renderDaySummary();
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerId) clearInterval(timerId);
+      timerId = null;
+    }
+
+    function previewOdometer() {
+      const s = parseFloat(document.getElementById("odoStart").value);
+      const e = parseFloat(document.getElementById("odoEnd").value);
+      const box = document.getElementById("odoPreview");
+
+      if (isNaN(s) || isNaN(e)) {
+        box.textContent = "Preencha KM inicial e final para calcular o total rodado e o custo do dia.";
+        return;
+      }
+      if (e < s) {
+        box.innerHTML = `<span style="color:var(--red-metric);">KM final menor que o KM inicial.</span>`;
+        return;
+      }
+      const diffKm = e - s;
+      const cost = diffKm * state.config.costPerKm;
+      box.innerHTML = `Total deste trecho: <strong>${fmtKm(diffKm)}</strong> · Custo do KM (${fmtMoney(state.config.costPerKm)}/km): <strong style="color:var(--red-metric);">${cost.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</strong>`;
+    }
+
+    function applyOdometerShift() {
+      const s = parseFloat(document.getElementById("odoStart").value);
+      const e = parseFloat(document.getElementById("odoEnd").value);
+
+      if (isNaN(s) || isNaN(e) || e < s) {
+        showToast("Informe KM inicial e final válidos (final ≥ inicial)");
+        return;
+      }
+
+      const diffKm = e - s;
+      const cost = diffKm * state.config.costPerKm;
+      const day = getDay(state.selectedDate);
+
+      day.km += diffKm;
+      day.kmCost += cost;
+      day.lastOdoStart = e;
+      day.odoLogs.unshift({ start: s, end: e, km: diffKm, cost });
+
+      document.getElementById("odoStart").value = e;
+      document.getElementById("odoEnd").value = "";
+
+      saveState();
+      renderAll();
+      previewOdometer();
+      showToast(`KM registrado em ${fmtDateBR(state.selectedDate)}: +${fmtKm(diffKm)}`);
+    }
+
+    function addAppRevenue(appName, valInputId, cntInputId) {
+      const val = parseFloat(document.getElementById(valInputId).value) || 0;
+      const cnt = parseInt(document.getElementById(cntInputId).value, 10) || 0;
+
+      if (val <= 0 && cnt <= 0) {
+        showToast(`Informe valor ou corridas para ${appName}`);
+        return;
+      }
+
+      const day = getDay(state.selectedDate);
+      day.gross += val;
+      day.rides += cnt;
+      day.revenues.unshift({
+        id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        app: appName,
+        val,
+        cnt,
+        date: state.selectedDate
+      });
+
+      document.getElementById(valInputId).value = "";
+      document.getElementById(cntInputId).value = "";
+
+      saveState();
+      renderAll();
+      showToast(`${appName} salvo em ${fmtDateBR(state.selectedDate)}`);
+    }
+
+    function removeRevenue(id) {
+      const day = getDay(state.selectedDate);
+      const idx = day.revenues.findIndex(r => r.id === id);
+      if (idx === -1) return;
+      const removed = day.revenues[idx];
+      day.gross = Math.max(0, day.gross - removed.val);
+      day.rides = Math.max(0, day.rides - removed.cnt);
+      day.revenues.splice(idx, 1);
+      saveState();
+      renderAll();
+      showToast("Receita removida");
+    }
+
+    function addExpense() {
+      const cat = document.getElementById("expCategory").value;
+      const val = parseFloat(document.getElementById("expValue").value) || 0;
+      const note = document.getElementById("expNote").value.trim();
+
+      if (val <= 0) {
+        showToast("Informe um valor de despesa maior que zero");
+        return;
+      }
+
+      const day = getDay(state.selectedDate);
+      day.expenses += val;
+      day.expensesList.unshift({
+        id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        cat,
+        val,
+        note,
+        date: state.selectedDate
+      });
+
+      document.getElementById("expValue").value = "";
+      document.getElementById("expNote").value = "";
+
+      saveState();
+      renderAll();
+      showToast(`Despesa salva em ${fmtDateBR(state.selectedDate)}`);
+    }
+
+    function removeExpense(id) {
+      const day = getDay(state.selectedDate);
+      const idx = day.expensesList.findIndex(e => e.id === id);
+      if (idx === -1) return;
+      const removed = day.expensesList[idx];
+      day.expenses = Math.max(0, day.expenses - removed.val);
+      day.expensesList.splice(idx, 1);
+      saveState();
+      renderAll();
+      showToast("Despesa removida");
+    }
+
+    function saveConfig() {
+      const c = parseFloat(document.getElementById("cfgCostKm").value);
+      const g = parseFloat(document.getElementById("cfgGoalKm").value);
+      if (isNaN(c) || c < 0 || isNaN(g) || g <= 0) {
+        showToast("Valores inválidos");
+        return;
+      }
+      state.config.costPerKm = c;
+      state.config.goalPerKm = g;
+      saveState();
+      previewOdometer();
+      showToast("Configurações salvas");
+    }
+
+    function exportMonthCsv() {
+      const prefix = state.selectedMonth + "-";
+      let csv = "Data;Tipo;Origem_ou_Categoria;Corridas;Valor_RS;Observacao\n";
+      Object.keys(state.days)
+        .filter(d => d.startsWith(prefix))
+        .sort()
+        .forEach(d => {
+          const day = state.days[d];
+          day.revenues.forEach(r => {
+            csv += `${d};Receita;${r.app};${r.cnt};${r.val.toFixed(2).replace(".", ",")};-\n`;
+          });
+          day.expensesList.forEach(e => {
+            csv += `${d};Despesa;${e.cat};0;-${e.val.toFixed(2).replace(".", ",")};"${e.note || ""}"\n`;
+          });
+          if (day.kmCost > 0) {
+            csv += `${d};Custo KM;Odometro (${day.km.toFixed(1)} km);0;-${day.kmCost.toFixed(2).replace(".", ",")};-\n`;
+          }
+        });
+
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `resumo-mensal-${state.selectedMonth}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("CSV mensal exportado");
+    }
+
+    function resetAllData() {
+      stopTimer();
+      state = structuredClone(defaultState);
+      document.getElementById("activeDateInput").value = state.selectedDate;
+      document.getElementById("monthPicker").value = state.selectedMonth;
+      document.getElementById("odoStart").value = "";
+      document.getElementById("odoEnd").value = "";
+      saveState();
+      renderAll();
+      previewOdometer();
+      showToast("Todos os dados foram zerados");
+    }
+
+    function renderMonthSummary() {
+      const prefix = state.selectedMonth + "-";
+      let rev = 0;
+      let expOnly = 0;
+      let kmCost = 0;
+      let km = 0;
+      let rides = 0;
+
+      Object.keys(state.days).forEach(dateKey => {
+        if (dateKey.startsWith(prefix)) {
+          const d = state.days[dateKey];
+          rev += d.gross || 0;
+          expOnly += d.expenses || 0;
+          kmCost += d.kmCost || 0;
+          km += d.km || 0;
+          rides += d.rides || 0;
+        }
+      });
+
+      const totalMonthExpenses = expOnly + kmCost;
+      const monthProfit = rev - totalMonthExpenses;
+
+      document.getElementById("monthLabel").textContent = state.selectedMonth;
+      document.getElementById("mRev").textContent = fmtMoney(rev);
+      document.getElementById("mExp").textContent = fmtMoney(totalMonthExpenses);
+
+      const profitEl = document.getElementById("mProfit");
+      profitEl.textContent = fmtMoney(monthProfit);
+      profitEl.className = "month-box-val " + (monthProfit >= 0 ? "val-pos" : "val-neg");
+
+      document.getElementById("mRides").textContent = rides;
+      document.getElementById("mKm").textContent = fmtKm(km);
+      document.getElementById("mKmCost").textContent = fmtMoney(kmCost);
+    }
+
+    function renderDaySummary() {
+      const d = getDay(state.selectedDate);
+      const totalCosts = d.expenses + d.kmCost;
+      const net = d.gross - totalCosts;
+
+      document.getElementById("selectedDayText").textContent = fmtDateBR(state.selectedDate);
+      document.getElementById("appsDateLabel").textContent = fmtDateBR(state.selectedDate);
+      document.getElementById("revListDate").textContent = fmtDateBR(state.selectedDate);
+      document.getElementById("expDateLabel").textContent = fmtDateBR(state.selectedDate);
+      document.getElementById("expListDate").textContent = fmtDateBR(state.selectedDate);
+      document.getElementById("anaDateLabel").textContent = fmtDateBR(state.selectedDate);
+
+      document.getElementById("dRev").textContent = fmtMoney(d.gross);
+      document.getElementById("dExp").textContent = fmtMoney(totalCosts);
+      document.getElementById("dProfit").textContent = fmtMoney(net);
+
+      const kmCostTxt = state.hiddenValues
+        ? "•••"
+        : d.kmCost.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+      document.getElementById("dMeta").textContent =
+        `${d.rides} corridas · ${fmtKm(d.km)} (custo KM: ${kmCostTxt}) · ${fmtDuration(d.seconds)}`;
+    }
+
+    function renderLists() {
+      const d = getDay(state.selectedDate);
+      const revEl = document.getElementById("revenuesList");
+      if (!d.revenues.length) {
+        revEl.innerHTML = `<p style="color:var(--muted);font-size:13px;margin:0;">Nenhuma receita nesta data.</p>`;
+      } else {
+        revEl.innerHTML = d.revenues.map(r => `
+          <div class="list-item">
+            <div>
+              <strong>${r.app}</strong> · <span style="color:var(--muted);font-size:12px;">${r.cnt} corridas</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <strong style="color:var(--green-metric);">${fmtMoney(r.val)}</strong>
+              <button class="btn-del" onclick="removeRevenue('${r.id}')">✕</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      const expEl = document.getElementById("expensesList");
+      if (!d.expensesList.length) {
+        expEl.innerHTML = `<p style="color:var(--muted);font-size:13px;margin:0;">Nenhuma despesa nesta data.</p>`;
+      } else {
+        expEl.innerHTML = d.expensesList.map(e => `
+          <div class="list-item">
+            <div>
+              <strong>${e.cat}</strong>${e.note ? ` · <span style="color:var(--muted);font-size:12px;">${e.note}</span>` : ""}
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <strong style="color:var(--red-metric);">-${fmtMoney(e.val)}</strong>
+              <button class="btn-del" onclick="removeExpense('${e.id}')">✕</button>
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+
+    function renderAnalysis() {
+      const d = getDay(state.selectedDate);
+      const apps = ["99 Food", "Keeta", "iFood", "Verdin"];
+      const totalGross = d.gross || 1;
+      const box = document.getElementById("appBreakdown");
+
+      box.innerHTML = apps.map(appName => {
+        const items = d.revenues.filter(r => r.app === appName);
+        const sumVal = items.reduce((a, b) => a + b.val, 0);
+        const sumCnt = items.reduce((a, b) => a + b.cnt, 0);
+        const pct = Math.min(100, Math.round((sumVal / totalGross) * 100));
+
+        return `
+          <div class="bar-row">
+            <div class="bar-top">
+              <span><strong>${appName}</strong> (${sumCnt} corr.)</span>
+              <span>${fmtMoney(sumVal)} (${pct}%)</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderShiftUI() {
+      const pill = document.getElementById("shiftPill");
+      const btn = document.getElementById("startBtn");
+      if (state.shiftRunning) {
+        pill.classList.add("active");
+        document.getElementById("shiftStatusText").textContent = "Em turno";
+        btn.classList.add("running");
+        document.getElementById("startIcon").textContent = "❚❚";
+        document.getElementById("startLabel").textContent = "PAUSAR TURNO";
+      } else {
+        pill.classList.remove("active");
+        document.getElementById("shiftStatusText").textContent = "Turno parado";
+        btn.classList.remove("running");
+        document.getElementById("startIcon").textContent = "▷";
+        document.getElementById("startLabel").textContent = "COMEÇAR TURNO";
+      }
+    }
+
+    function renderAll() {
+      renderMonthSummary();
+      renderDaySummary();
+      renderLists();
+      renderShiftUI();
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clockText").textContent =
+        now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    document.getElementById("activeDateInput").value = state.selectedDate;
+    document.getElementById("monthPicker").value = state.selectedMonth;
+    const initDay = getDay(state.selectedDate);
+    if (initDay.lastOdoStart !== "") {
+      document.getElementById("odoStart").value = initDay.lastOdoStart;
+    }
+
+    updateClock();
+    setInterval(updateClock, 15000);
+    if (state.shiftRunning) startTimer();
+    renderAll();
+    previewOdometer();
+  </script>
+</body>
+</html>

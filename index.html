@@ -527,11 +527,11 @@
   </div>
 
   <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="inicio" onclick="openTab('inicio')"><span>🏠</span><span>Início</span></button>
-    <button class="nav-btn" data-tab="apps" onclick="openTab('apps')"><span>📱</span><span>Apps</span></button>
-    <button class="nav-btn" data-tab="despesas" onclick="openTab('despesas')"><span>💸</span><span>Despesas</span></button>
-    <button class="nav-btn" data-tab="analise" onclick="openTab('analise')"><span>📊</span><span>Análise</span></button>
-    <button class="nav-btn" data-tab="ajustes" onclick="openTab('ajustes')"><span>⚙</span><span>Ajustes</span></button>
+    <button type="button" class="nav-btn active" data-tab="inicio"><span>🏠</span><span>Início</span></button>
+    <button type="button" class="nav-btn" data-tab="apps"><span>📱</span><span>Apps</span></button>
+    <button type="button" class="nav-btn" data-tab="despesas"><span>💸</span><span>Despesas</span></button>
+    <button type="button" class="nav-btn" data-tab="analise"><span>📊</span><span>Análise</span></button>
+    <button type="button" class="nav-btn" data-tab="ajustes"><span>⚙</span><span>Ajustes</span></button>
   </nav>
 
   <script>
@@ -545,48 +545,71 @@
 
     function createEmptyDay() { return { seconds: 0, lastOdoStart: "", revenues: [], expensesList: [], odoLogs: [] }; }
 
-    const defaultState = {
-      selectedDate: todayISO(),
-      selectedMonth: todayISO().slice(0, 7),
-      days: {},
-      shiftRunning: false,
-      hiddenValues: false,
-      editingExpenseId: null,
-      editingOdoId: null,
-      config: { costPerKm: 0.65, goalPerKm: 1.50 }
-    };
+    function cloneDefaultState() {
+      return {
+        selectedDate: todayISO(),
+        selectedMonth: todayISO().slice(0, 7),
+        days: {},
+        shiftRunning: false,
+        hiddenValues: false,
+        editingExpenseId: null,
+        editingOdoId: null,
+        config: { costPerKm: 0.65, goalPerKm: 1.50 }
+      };
+    }
 
     let state = loadState();
     let timerId = null;
 
     function loadState() {
+      const base = cloneDefaultState();
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(defaultState);
+        if (!raw) return base;
         const parsed = JSON.parse(raw);
-        const merged = { ...structuredClone(defaultState), ...parsed, days: parsed.days || {}, config: { ...defaultState.config, ...(parsed.config || {}) } };
-        Object.values(merged.days).forEach(d => {
-          d.odoLogs = (d.odoLogs || []).map((o, i) => ({ id: o.id || `odo_${i}_${Date.now()}`, ...o }));
+        const merged = {
+          ...base,
+          ...parsed,
+          days: parsed && typeof parsed.days === "object" && parsed.days ? parsed.days : {},
+          config: { ...base.config, ...((parsed && parsed.config) || {}) }
+        };
+        Object.values(merged.days).forEach((d, idx) => {
+          if (!d || typeof d !== "object") return;
+          d.revenues = Array.isArray(d.revenues) ? d.revenues : [];
+          d.expensesList = Array.isArray(d.expensesList) ? d.expensesList : [];
+          d.odoLogs = (Array.isArray(d.odoLogs) ? d.odoLogs : []).map((o, i) => ({
+            id: (o && o.id) || `odo_${idx}_${i}_${Date.now()}`,
+            ...(o || {})
+          }));
+          if (typeof d.seconds !== "number") d.seconds = 0;
+          if (d.lastOdoStart === undefined) d.lastOdoStart = "";
         });
         return merged;
       } catch {
-        return structuredClone(defaultState);
+        return base;
       }
     }
 
-    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
     function getDay(d) {
       if (!state.days[d]) state.days[d] = createEmptyDay();
       if (!Array.isArray(state.days[d].odoLogs)) state.days[d].odoLogs = [];
+      if (!Array.isArray(state.days[d].revenues)) state.days[d].revenues = [];
+      if (!Array.isArray(state.days[d].expensesList)) state.days[d].expensesList = [];
       return state.days[d];
     }
+
     function fmtMoney(v) { return state.hiddenValues ? "R$ ••••" : (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
     function fmtKm(v) { return (Number(v) || 0).toFixed(1).replace(".", ",") + " km"; }
     function fmtDuration(s) { return `${Math.floor(s / 3600)}h${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}`; }
-    function fmtDateBR(iso) { const [y, m, d] = iso.split("-"); return `${d}/${m}/${y}`; }
+    function fmtDateBR(iso) { const [y, m, d] = String(iso || "").split("-"); return d && m && y ? `${d}/${m}/${y}` : iso; }
 
     function showToast(msg) {
       const el = document.getElementById("toast");
+      if (!el) return;
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(showToast._t);
@@ -604,252 +627,6 @@
 
     function openTab(tab) {
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-      document.getElementById("view-" + tab).classList.add("active");
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-      if (tab === "analise") renderAnalysis();
-      if (tab === "ajustes") {
-        document.getElementById("cfgCostKm").value = state.config.costPerKm;
-        document.getElementById("cfgGoalKm").value = state.config.goalPerKm;
-      }
-    }
-
-    function onActiveDateChange() {
-      const val = document.getElementById("activeDateInput").value;
-      if (!val) return;
-      state.selectedDate = val;
-      state.selectedMonth = val.slice(0, 7);
-      state.editingExpenseId = null;
-      state.editingOdoId = null;
-      document.getElementById("monthPicker").value = state.selectedMonth;
-      const day = getDay(state.selectedDate);
-      document.getElementById("odoStart").value = day.lastOdoStart !== "" ? day.lastOdoStart : "";
-      document.getElementById("odoEnd").value = "";
-      document.getElementById("odoFormTitle").textContent = "Odômetro e Lucro Estimado KM (Separado)";
-      document.getElementById("odoSaveBtn").textContent = "Registrar KM na Data Selecionada";
-      document.getElementById("odoCancelBtn").style.display = "none";
-      saveState();
-      renderAll();
-      previewOdometer();
-    }
-
-    function onMonthPickerChange() {
-      state.selectedMonth = document.getElementById("monthPicker").value || state.selectedMonth;
-      saveState();
-      renderMonthSummary();
-      renderAnalysis();
-    }
-
-    function togglePrivacy() { state.hiddenValues = !state.hiddenValues; saveState(); renderAll(); }
-
-    function toggleShift() {
-      state.shiftRunning = !state.shiftRunning;
-      if (state.shiftRunning) startTimer(); else stopTimer();
-      saveState();
-      renderShiftUI();
-    }
-
-    function startTimer() {
-      stopTimer();
-      timerId = setInterval(() => {
-        if (state.shiftRunning) {
-          const d = getDay(state.selectedDate);
-          d.seconds += 1;
-          if (d.seconds % 10 === 0) saveState();
-          renderDaySummary();
-        }
-      }, 1000);
-    }
-
-    function stopTimer() { if (timerId) clearInterval(timerId); timerId = null; }
-
-    function previewOdometer() {
-      const s = parseFloat(document.getElementById("odoStart").value);
-      const e = parseFloat(document.getElementById("odoEnd").value);
-      const box = document.getElementById("odoPreview");
-      const { rev } = dayTotals(getDay(state.selectedDate));
-      if (isNaN(s) || isNaN(e)) { box.textContent = "Preencha KM inicial e final para ver KM rodados, custo estimado e lucro estimado do dia."; return; }
-      if (e < s) { box.innerHTML = `<span style="color:var(--red-metric);">KM final menor que o KM inicial.</span>`; return; }
-      const diffKm = e - s;
-      const cost = diffKm * state.config.costPerKm;
-      box.innerHTML = `KM: <strong>${fmtKm(diffKm)}</strong> · Custo KM: <strong style="color:var(--red-metric);">${fmtMoney(cost)}</strong> · Lucro estimado KM: <strong style="color:var(--green-metric);">${fmtMoney(rev - cost)}</strong>`;
-    }
-
-    function applyOdometerShift() {
-      const s = parseFloat(document.getElementById("odoStart").value);
-      const e = parseFloat(document.getElementById("odoEnd").value);
-      if (isNaN(s) || isNaN(e) || e < s) { showToast("Informe KM inicial e final válidos"); return; }
-      const diffKm = e - s;
-      const cost = diffKm * state.config.costPerKm;
-      const day = getDay(state.selectedDate);
-
-      if (state.editingOdoId) {
-        const item = day.odoLogs.find(o => o.id === state.editingOdoId);
-        if (item) { item.start = s; item.end = e; item.km = diffKm; item.cost = cost; }
-        state.editingOdoId = null;
-        showToast("KM atualizado");
-      } else {
-        day.odoLogs.unshift({ id: Date.now() + "_" + Math.random().toString(36).slice(2, 6), start: s, end: e, km: diffKm, cost });
-        showToast("KM registrado (separado do saldo)");
-      }
-      day.lastOdoStart = e;
-      cancelOdoEdit(false);
-      document.getElementById("odoStart").value = e;
-      saveState();
-      renderAll();
-      previewOdometer();
-    }
-
-    function startEditOdo(id) {
-      const item = getDay(state.selectedDate).odoLogs.find(o => o.id === id);
-      if (!item) return;
-      state.editingOdoId = id;
-      document.getElementById("odoFormTitle").textContent = "Editar KM do Dia";
-      document.getElementById("odoStart").value = item.start;
-      document.getElementById("odoEnd").value = item.end;
-      document.getElementById("odoSaveBtn").textContent = "Salvar Alteração de KM";
-      document.getElementById("odoCancelBtn").style.display = "inline-block";
-      previewOdometer();
-    }
-
-    function cancelOdoEdit(clearState = true) {
-      if (clearState) state.editingOdoId = null;
-      document.getElementById("odoFormTitle").textContent = "Odômetro e Lucro Estimado KM (Separado)";
-      document.getElementById("odoEnd").value = "";
-      document.getElementById("odoSaveBtn").textContent = "Registrar KM na Data Selecionada";
-      document.getElementById("odoCancelBtn").style.display = "none";
-      previewOdometer();
-    }
-
-    function removeOdo(id) {
-      if (!confirm("Excluir este lançamento de KM?")) return;
-      const day = getDay(state.selectedDate);
-      day.odoLogs = day.odoLogs.filter(o => o.id !== id);
-      day.lastOdoStart = day.odoLogs[0]?.end ?? "";
-      if (state.editingOdoId === id) cancelOdoEdit();
-      saveState();
-      renderAll();
-      showToast("KM excluído");
-    }
-
-    function addAppRevenue(app, valId, cntId) {
-      const val = parseFloat(document.getElementById(valId).value) || 0;
-      const cnt = parseInt(document.getElementById(cntId).value, 10) || 0;
-      if (val <= 0 && cnt <= 0) { showToast("Informe valor ou corridas"); return; }
-      getDay(state.selectedDate).revenues.unshift({ id: Date.now() + "_" + Math.random().toString(36).slice(2, 6), app, val, cnt });
-      document.getElementById(valId).value = "";
-      document.getElementById(cntId).value = "";
-      saveState();
-      renderAll();
-      showToast(`${app} salvo`);
-    }
-
-    function removeRevenue(id) {
-      const day = getDay(state.selectedDate);
-      day.revenues = day.revenues.filter(r => r.id !== id);
-      saveState();
-      renderAll();
-    }
-
-    function addOrUpdateExpense() {
-      const cat = document.getElementById("expCategory").value;
-      const val = parseFloat(document.getElementById("expValue").value) || 0;
-      const note = document.getElementById("expNote").value.trim();
-      if (val <= 0) { showToast("Informe um valor maior que zero"); return; }
-      const day = getDay(state.selectedDate);
-      if (state.editingExpenseId) {
-        const item = day.expensesList.find(e => e.id === state.editingExpenseId);
-        if (item) { item.cat = cat; item.val = val; item.note = note; }
-        state.editingExpenseId = null;
-        showToast("Despesa atualizada");
-      } else {
-        day.expensesList.unshift({ id: Date.now() + "_" + Math.random().toString(36).slice(2, 6), cat, val, note });
-        showToast("Despesa adicionada");
-      }
-      cancelExpenseEdit(false);
-      saveState();
-      renderAll();
-    }
-
-    function startEditExpense(id) {
-      const item = getDay(state.selectedDate).expensesList.find(e => e.id === id);
-      if (!item) return;
-      state.editingExpenseId = id;
-      document.getElementById("expFormTitle").textContent = "Editar Despesa";
-      document.getElementById("expCategory").value = item.cat;
-      document.getElementById("expValue").value = item.val;
-      document.getElementById("expNote").value = item.note || "";
-      document.getElementById("expSaveBtn").textContent = "Salvar Alteração";
-      document.getElementById("expCancelBtn").style.display = "inline-block";
-    }
-
-    function cancelExpenseEdit(clearState = true) {
-      if (clearState) state.editingExpenseId = null;
-      document.getElementById("expFormTitle").textContent = "Lançar Despesa";
-      document.getElementById("expValue").value = "";
-      document.getElementById("expNote").value = "";
-      document.getElementById("expSaveBtn").textContent = "Adicionar Despesa";
-      document.getElementById("expCancelBtn").style.display = "none";
-    }
-
-    function removeExpense(id) {
-      if (!confirm("Excluir esta despesa?")) return;
-      const day = getDay(state.selectedDate);
-      day.expensesList = day.expensesList.filter(e => e.id !== id);
-      if (state.editingExpenseId === id) cancelExpenseEdit();
-      saveState();
-      renderAll();
-      showToast("Despesa excluída");
-    }
-
-    function saveConfig() {
-      const c = parseFloat(document.getElementById("cfgCostKm").value);
-      const g = parseFloat(document.getElementById("cfgGoalKm").value);
-      if (isNaN(c) || c < 0 || isNaN(g) || g <= 0) { showToast("Valores inválidos"); return; }
-      state.config = { costPerKm: c, goalPerKm: g };
-      saveState();
-      previewOdometer();
-      showToast("Ajustes salvos");
-    }
-
-    function resetAllData() {
-      if (!confirm("Apagar todos os dados salvos?")) return;
-      state = structuredClone(defaultState);
-      saveState();
-      renderAll();
-      showToast("Dados zerados");
-    }
-
-    function baixarExcelHtml(nomeArquivo, html) {
-      const blob = new Blob([`\uFEFF<html><head><meta charset="UTF-8"></head><body>${html}</body></html>`], { type: "application/vnd.ms-excel;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = nomeArquivo;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function exportMonthExcel() {
-      const m = state.selectedMonth;
-      const rows = [];
-      Object.keys(state.days).sort().filter(d => d.startsWith(m + "-")).forEach(d => {
-        const day = state.days[d];
-        (day.revenues || []).forEach(r => rows.push(`<tr><td>${d}</td><td>Receita</td><td>${r.app}</td><td>${r.cnt}</td><td>${r.val.toFixed(2).replace(".", ",")}</td></tr>`));
-        (day.expensesList || []).forEach(e => rows.push(`<tr><td>${d}</td><td>Despesa</td><td>${e.cat}</td><td></td><td>${(-e.val).toFixed(2).replace(".", ",")}</td></tr>`));
-      });
-      baixarExcelHtml(`verdin-mes-${m}.xls`, `<h3>Relatório Mensal ${m}</h3><table border="1"><tr><th>Data</th><th>Tipo</th><th>Origem/Categoria</th><th>Corridas</th><th>Valor (R$)</th></tr>${rows.join("")}</table>`);
-    }
-
-    function exportYearExcel() {
-      const year = state.selectedMonth.slice(0, 4);
-      const totals = Object.fromEntries(APPS.map(a => [a, 0]));
-      Object.keys(state.days).filter(d => d.startsWith(year + "-")).forEach(d => {
-        (state.days[d].revenues || []).forEach(r => { if (totals[r.app] !== undefined) totals[r.app] += Number(r.val) || 0; });
-      });
-
-      const irRows = APPS.map(a => {
-        const total = totals[a];
-        return `<tr><td>${a}</td><td>${total.toFixed(2).replace(".", ",")}</td><td>${(total * 0.1).toFixed(2).replace(".", ",")}</td><td>${(total * 0.9).toFixed(2).replace(".", ",")}</td></tr>`;
-      }).join("");
-
-      const totalGeral = APPS.reduce((s, a
+      const target = document.getElementById("view-" + tab);
+      if (target) target.classList.add("active");
+      document.

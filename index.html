@@ -113,18 +113,8 @@
       flex-shrink: 0;
     }
 
-    .title-group h2 {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 700;
-      line-height: 1.25;
-    }
-
-    .title-group p {
-      margin: 2px 0 0;
-      font-size: 12px;
-      color: var(--muted);
-    }
+    .title-group h2 { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.25; }
+    .title-group p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
 
     .btn-icon {
       background: transparent;
@@ -136,31 +126,10 @@
       border-radius: 8px;
     }
 
-    .stats-3col-month {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .month-box {
-      background: var(--bg-card-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 10px;
-    }
-
-    .month-box-label {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .month-box-val {
-      font-size: 15px;
-      font-weight: 800;
-      margin-top: 4px;
-      line-height: 1.15;
-    }
+    .stats-3col-month { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .month-box { background: var(--bg-card-2); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px; }
+    .month-box-label { font-size: 11px; color: var(--muted); }
+    .month-box-val { font-size: 15px; font-weight: 800; margin-top: 4px; line-height: 1.15; }
 
     .val-rev { color: var(--green-metric); }
     .val-exp { color: var(--red-metric); }
@@ -176,51 +145,17 @@
       border-top: 1px solid var(--border);
     }
 
-    .mini-label {
-      font-size: 11px;
-      color: var(--muted);
-    }
+    .mini-label { font-size: 11px; color: var(--muted); }
+    .mini-val { font-size: 14px; font-weight: 700; margin-top: 2px; }
 
-    .mini-val {
-      font-size: 14px;
-      font-weight: 700;
-      margin-top: 2px;
-    }
-
-    .today-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 6px;
-    }
-
-    .today-col-label {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .today-money {
-      font-size: 18px;
-      font-weight: 800;
-      margin-top: 3px;
-    }
-
+    .today-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+    .today-col-label { font-size: 12px; color: var(--muted); }
+    .today-money { font-size: 18px; font-weight: 800; margin-top: 3px; }
     .today-money.profit { color: var(--green-metric); }
     .today-money.expense { color: var(--red-metric); }
+    .today-meta { font-size: 12px; color: var(--muted); margin-top: 8px; }
 
-    .today-meta {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 8px;
-    }
-
-    .app-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
-    }
-
+    .app-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .app-chip {
       font-size: 11px;
       font-weight: 700;
@@ -230,7 +165,6 @@
       color: #e6eef3;
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
-
     .app-chip.n99 { background: #ffd400; color: #161616; }
     .app-chip.ifood { background: #ea1d2c; color: #fff; }
     .app-chip.keeta { background: #14b866; color: #071910; }
@@ -251,11 +185,7 @@
       justify-content: center;
       gap: 10px;
     }
-
-    .cta-start.running {
-      background: #ffb020;
-      color: #1f1400;
-    }
+    .cta-start.running { background: #ffb020; color: #1f1400; }
 
     .bottom-nav {
       position: fixed;
@@ -285,26 +215,13 @@
       font-weight: 600;
       cursor: pointer;
     }
-
     .nav-btn.active { color: var(--green-neon); }
 
     .view { display: none; flex-direction: column; gap: 10px; }
     .view.active { display: flex; }
 
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    .form-grid-3 {
-      display: grid;
-      grid-template-columns: 1.2fr 0.9fr 0.8fr;
-      gap: 8px;
-      margin-top: 8px;
-      align-items: end;
-    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .form-grid-3 { display: grid; grid-template-columns: 1.2fr 0.9fr 0.8fr; gap: 8px; margin-top: 8px; align-items: end; }
 
     .field { display: flex; flex-direction: column; gap: 4px; }
     .field label { font-size: 11px; color: var(--muted); }
@@ -370,7 +287,6 @@
       font-size: 13px;
       gap: 8px;
     }
-
     .list-item:last-child { border-bottom: none; }
 
     .bar-row { margin-top: 10px; }
@@ -393,7 +309,6 @@
       z-index: 50;
       transition: transform 0.25s ease;
     }
-
     .toast.show { transform: translateX(-50%) translateY(0); }
 
     table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
@@ -416,7 +331,6 @@
       </div>
     </div>
 
-    <!-- ABA INÍCIO -->
     <section id="view-inicio" class="view active">
       <div class="card">
         <div class="card-header-row">
@@ -431,33 +345,15 @@
         </div>
 
         <div class="stats-3col-month">
-          <div class="month-box">
-            <div class="month-box-label">Receitas do mês</div>
-            <div id="mRev" class="month-box-val val-rev">R$ 0,00</div>
-          </div>
-          <div class="month-box">
-            <div class="month-box-label">Despesas lançadas</div>
-            <div id="mExp" class="month-box-val val-exp">R$ 0,00</div>
-          </div>
-          <div class="month-box">
-            <div class="month-box-label">Lucro real mês</div>
-            <div id="mProfit" class="month-box-val val-pos">R$ 0,00</div>
-          </div>
+          <div class="month-box"><div class="month-box-label">Receitas do mês</div><div id="mRev" class="month-box-val val-rev">R$ 0,00</div></div>
+          <div class="month-box"><div class="month-box-label">Despesas lançadas</div><div id="mExp" class="month-box-val val-exp">R$ 0,00</div></div>
+          <div class="month-box"><div class="month-box-label">Lucro real mês</div><div id="mProfit" class="month-box-val val-pos">R$ 0,00</div></div>
         </div>
 
         <div class="stats-3col">
-          <div>
-            <div class="mini-label">📦 corridas</div>
-            <div id="mRides" class="mini-val">0</div>
-          </div>
-          <div>
-            <div class="mini-label">🚗 rodados (sep.)</div>
-            <div id="mKm" class="mini-val">0,0 km</div>
-          </div>
-          <div>
-            <div class="mini-label">🛣️ custo KM (sep.)</div>
-            <div id="mKmCost" class="mini-val">R$ 0,00</div>
-          </div>
+          <div><div class="mini-label">📦 corridas</div><div id="mRides" class="mini-val">0</div></div>
+          <div><div class="mini-label">🚗 rodados (sep.)</div><div id="mKm" class="mini-val">0,0 km</div></div>
+          <div><div class="mini-label">🛣️ custo KM (sep.)</div><div id="mKmCost" class="mini-val">R$ 0,00</div></div>
         </div>
       </div>
 
@@ -471,23 +367,13 @@
         </div>
 
         <div class="today-head" style="margin-top:10px;">
-          <div>
-            <div class="today-col-label">Receitas</div>
-            <div id="dRev" class="today-money">R$ 0,00</div>
-          </div>
-          <div>
-            <div class="today-col-label">Despesas</div>
-            <div id="dExp" class="today-money expense">R$ 0,00</div>
-          </div>
-          <div>
-            <div class="today-col-label">Lucro real dia</div>
-            <div id="dProfit" class="today-money profit">R$ 0,00</div>
-          </div>
+          <div><div class="today-col-label">Receitas</div><div id="dRev" class="today-money">R$ 0,00</div></div>
+          <div><div class="today-col-label">Despesas</div><div id="dExp" class="today-money expense">R$ 0,00</div></div>
+          <div><div class="today-col-label">Lucro real dia</div><div id="dProfit" class="today-money profit">R$ 0,00</div></div>
         </div>
         <div id="dMeta" class="today-meta">0 corridas · 0,0 km · 0h00</div>
       </div>
 
-      <!-- CAMPO SEPARADO: ODÔMETRO E LUCRO ESTIMADO POR KM -->
       <div class="card">
         <div class="card-header-row">
           <div style="display:flex;align-items:flex-start;gap:10px;">
@@ -500,30 +386,16 @@
         </div>
 
         <div class="form-grid">
-          <div class="field">
-            <label>KM Inicial</label>
-            <input id="odoStart" type="number" step="0.1" placeholder="Ex: 45210.0" oninput="previewOdometer()" />
-          </div>
-          <div class="field">
-            <label>KM Final</label>
-            <input id="odoEnd" type="number" step="0.1" placeholder="Ex: 45345.5" oninput="previewOdometer()" />
-          </div>
+          <div class="field"><label>KM Inicial</label><input id="odoStart" type="number" step="0.1" placeholder="Ex: 45210.0" oninput="previewOdometer()" /></div>
+          <div class="field"><label>KM Final</label><input id="odoEnd" type="number" step="0.1" placeholder="Ex: 45345.5" oninput="previewOdometer()" /></div>
         </div>
 
-        <div id="odoPreview" class="summary-strip">
-          Preencha KM inicial e final para ver KM rodados, custo estimado e lucro estimado do dia.
-        </div>
-
-        <button class="btn-primary-sm" style="margin-top:10px;width:100%;" onclick="applyOdometerShift()">
-          Registrar KM na Data Selecionada
-        </button>
+        <div id="odoPreview" class="summary-strip">Preencha KM inicial e final para ver KM rodados, custo estimado e lucro estimado do dia.</div>
+        <button class="btn-primary-sm" style="margin-top:10px;width:100%;" onclick="applyOdometerShift()">Registrar KM na Data Selecionada</button>
       </div>
 
       <div class="card">
-        <div class="title-group">
-          <h2>Apps suportados</h2>
-          <p>99 Food, Keeta, iFood e Verdin</p>
-        </div>
+        <div class="title-group"><h2>Apps suportados</h2><p>99 Food, Keeta, iFood e Verdin</p></div>
         <div class="app-badges">
           <span class="app-chip n99">99 Food</span>
           <span class="app-chip keeta">Keeta</span>
@@ -538,7 +410,6 @@
       </button>
     </section>
 
-    <!-- ABA APPS -->
     <section id="view-apps" class="view">
       <div class="card">
         <h2 style="margin:0;font-size:16px;">Receitas e Corridas por App</h2>
@@ -575,7 +446,6 @@
       </div>
     </section>
 
-    <!-- ABA DESPESAS -->
     <section id="view-despesas" class="view">
       <div class="card">
         <h2 id="expFormTitle" style="margin:0;font-size:16px;">Lançar Despesa</h2>
@@ -592,10 +462,7 @@
               <option>Outros</option>
             </select>
           </div>
-          <div class="field">
-            <label>Valor (R$)</label>
-            <input id="expValue" type="number" step="0.01" placeholder="35,00" />
-          </div>
+          <div class="field"><label>Valor (R$)</label><input id="expValue" type="number" step="0.01" placeholder="35,00" /></div>
         </div>
 
         <div class="field" style="margin-top:8px;">
@@ -615,7 +482,6 @@
       </div>
     </section>
 
-    <!-- ABA ANÁLISE / EXCEL / IR -->
     <section id="view-analise" class="view">
       <div class="card">
         <h2 style="margin:0;font-size:16px;">Análise por App na Data (<span id="anaDateLabel"></span>)</h2>
@@ -627,24 +493,17 @@
       </div>
 
       <div class="card">
-        <h2 style="margin:0 0 6px;font-size:16px;">Anual por App e 10% Tributável (Apoio IR)</h2>
+        <h2 style="margin:0 0 6px;font-size:16px;">Anual por App — 10% Trib. / 90% Não Trib.</h2>
         <div id="annualIrBox"></div>
       </div>
     </section>
 
-    <!-- ABA AJUSTES -->
     <section id="view-ajustes" class="view">
       <div class="card">
         <h2 style="margin:0;font-size:16px;">Custo do KM e Dados</h2>
         <div class="form-grid">
-          <div class="field">
-            <label>Custo por KM (R$)</label>
-            <input id="cfgCostKm" type="number" step="0.05" value="0.65" />
-          </div>
-          <div class="field">
-            <label>Meta lucro/KM (R$)</label>
-            <input id="cfgGoalKm" type="number" step="0.10" value="1.50" />
-          </div>
+          <div class="field"><label>Custo por KM (R$)</label><input id="cfgCostKm" type="number" step="0.05" value="0.65" /></div>
+          <div class="field"><label>Meta lucro/KM (R$)</label><input id="cfgGoalKm" type="number" step="0.10" value="1.50" /></div>
         </div>
         <div style="display:flex;gap:8px;margin-top:12px;">
           <button class="btn-primary-sm" style="flex:1;" onclick="saveConfig()">Salvar</button>
@@ -671,9 +530,7 @@
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     }
 
-    function createEmptyDay() {
-      return { seconds: 0, lastOdoStart: "", revenues: [], expensesList: [], odoLogs: [] };
-    }
+    function createEmptyDay() { return { seconds: 0, lastOdoStart: "", revenues: [], expensesList: [], odoLogs: [] }; }
 
     const defaultState = {
       selectedDate: todayISO(),
@@ -783,21 +640,12 @@
       const s = parseFloat(document.getElementById("odoStart").value);
       const e = parseFloat(document.getElementById("odoEnd").value);
       const box = document.getElementById("odoPreview");
-      const day = getDay(state.selectedDate);
-      const { rev } = dayTotals(day);
-
-      if (isNaN(s) || isNaN(e)) {
-        box.textContent = "Preencha KM inicial e final para ver KM rodados, custo estimado e lucro estimado do dia.";
-        return;
-      }
-      if (e < s) {
-        box.innerHTML = `<span style="color:var(--red-metric);">KM final menor que o KM inicial.</span>`;
-        return;
-      }
+      const { rev } = dayTotals(getDay(state.selectedDate));
+      if (isNaN(s) || isNaN(e)) { box.textContent = "Preencha KM inicial e final para ver KM rodados, custo estimado e lucro estimado do dia."; return; }
+      if (e < s) { box.innerHTML = `<span style="color:var(--red-metric);">KM final menor que o KM inicial.</span>`; return; }
       const diffKm = e - s;
       const cost = diffKm * state.config.costPerKm;
-      const estProfit = rev - cost;
-      box.innerHTML = `KM: <strong>${fmtKm(diffKm)}</strong> · Custo KM: <strong style="color:var(--red-metric);">${fmtMoney(cost)}</strong> · Lucro estimado KM: <strong style="color:var(--green-metric);">${fmtMoney(estProfit)}</strong>`;
+      box.innerHTML = `KM: <strong>${fmtKm(diffKm)}</strong> · Custo KM: <strong style="color:var(--red-metric);">${fmtMoney(cost)}</strong> · Lucro estimado KM: <strong style="color:var(--green-metric);">${fmtMoney(rev - cost)}</strong>`;
     }
 
     function applyOdometerShift() {
@@ -805,10 +653,9 @@
       const e = parseFloat(document.getElementById("odoEnd").value);
       if (isNaN(s) || isNaN(e) || e < s) { showToast("Informe KM inicial e final válidos"); return; }
       const diffKm = e - s;
-      const cost = diffKm * state.config.costPerKm;
       const day = getDay(state.selectedDate);
       day.lastOdoStart = e;
-      day.odoLogs.unshift({ start: s, end: e, km: diffKm, cost });
+      day.odoLogs.unshift({ start: s, end: e, km: diffKm, cost: diffKm * state.config.costPerKm });
       document.getElementById("odoStart").value = e;
       document.getElementById("odoEnd").value = "";
       saveState();
@@ -821,8 +668,7 @@
       const val = parseFloat(document.getElementById(valId).value) || 0;
       const cnt = parseInt(document.getElementById(cntId).value, 10) || 0;
       if (val <= 0 && cnt <= 0) { showToast("Informe valor ou corridas"); return; }
-      const day = getDay(state.selectedDate);
-      day.revenues.unshift({ id: Date.now() + "_" + Math.random().toString(36).slice(2, 6), app, val, cnt });
+      getDay(state.selectedDate).revenues.unshift({ id: Date.now() + "_" + Math.random().toString(36).slice(2, 6), app, val, cnt });
       document.getElementById(valId).value = "";
       document.getElementById(cntId).value = "";
       saveState();
@@ -842,7 +688,6 @@
       const val = parseFloat(document.getElementById("expValue").value) || 0;
       const note = document.getElementById("expNote").value.trim();
       if (val <= 0) { showToast("Informe um valor maior que zero"); return; }
-
       const day = getDay(state.selectedDate);
       if (state.editingExpenseId) {
         const item = day.expensesList.find(e => e.id === state.editingExpenseId);
@@ -934,8 +779,16 @@
       Object.keys(state.days).filter(d => d.startsWith(year + "-")).forEach(d => {
         (state.days[d].revenues || []).forEach(r => { if (totals[r.app] !== undefined) totals[r.app] += Number(r.val) || 0; });
       });
-      const irRows = APPS.map(a => `<tr><td>${a}</td><td>${totals[a].toFixed(2).replace(".", ",")}</td><td>${(totals[a] * 0.1).toFixed(2).replace(".", ",")}</td></tr>`).join("");
-      baixarExcelHtml(`verdin-anual-ir-${year}.xls`, `<h3>Relatório Anual e Apoio IR (10%) - ${year}</h3><table border="1"><tr><th>App</th><th>Total Recebido</th><th>10% Tributável (IR)</th></tr>${irRows}</table>`);
+
+      const irRows = APPS.map(a => {
+        const total = totals[a];
+        return `<tr><td>${a}</td><td>${total.toFixed(2).replace(".", ",")}</td><td>${(total * 0.1).toFixed(2).replace(".", ",")}</td><td>${(total * 0.9).toFixed(2).replace(".", ",")}</td></tr>`;
+      }).join("");
+
+      const totalGeral = APPS.reduce((s, a) => s + totals[a], 0);
+      const totalRow = `<tr><td><strong>Total Geral</strong></td><td><strong>${totalGeral.toFixed(2).replace(".", ",")}</strong></td><td><strong>${(totalGeral * 0.1).toFixed(2).replace(".", ",")}</strong></td><td><strong>${(totalGeral * 0.9).toFixed(2).replace(".", ",")}</strong></td></tr>`;
+
+      baixarExcelHtml(`verdin-anual-ir-${year}.xls`, `<h3>Relatório Anual e Apoio IR (10% / 90%) - ${year}</h3><table border="1"><tr><th>App</th><th>Total Recebido</th><th>10% Tributável (IR)</th><th>90% Não Tributável (IR)</th></tr>${irRows}${totalRow}</table>`);
     }
 
     function renderMonthSummary() {
@@ -1001,7 +854,25 @@
       Object.keys(state.days).filter(d => d.startsWith(year + "-")).forEach(d => {
         (state.days[d].revenues || []).forEach(r => { if (yearTotals[r.app] !== undefined) yearTotals[r.app] += r.val; });
       });
-      document.getElementById("annualIrBox").innerHTML = `<table><thead><tr><th>App (${year})</th><th>Total</th><th>10% IR</th></tr></thead><tbody>${APPS.map(a => `<tr><td>${a}</td><td>${fmtMoney(yearTotals[a])}</td><td>${fmtMoney(yearTotals[a] * 0.1)}</td></tr>`).join("")}</tbody></table>`;
+      const yearTotalGeral = APPS.reduce((s, a) => s + yearTotals[a], 0);
+
+      document.getElementById("annualIrBox").innerHTML = `
+        <table>
+          <thead><tr><th>App (${year})</th><th>Total</th><th>10% Trib.</th><th>90% Não Trib.</th></tr></thead>
+          <tbody>
+            ${APPS.map(a => {
+              const total = yearTotals[a];
+              return `<tr><td>${a}</td><td>${fmtMoney(total)}</td><td>${fmtMoney(total * 0.1)}</td><td>${fmtMoney(total * 0.9)}</td></tr>`;
+            }).join("")}
+            <tr>
+              <td><strong>Total Geral</strong></td>
+              <td><strong>${fmtMoney(yearTotalGeral)}</strong></td>
+              <td><strong>${fmtMoney(yearTotalGeral * 0.1)}</strong></td>
+              <td><strong>${fmtMoney(yearTotalGeral * 0.9)}</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      `;
     }
 
     function renderAll() {

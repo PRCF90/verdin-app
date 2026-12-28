@@ -379,8 +379,8 @@
           <div style="display:flex;align-items:flex-start;gap:10px;">
             <div class="icon-badge">🛣️</div>
             <div class="title-group">
-              <h2>Odômetro e Lucro Estimado KM (Separado)</h2>
-              <p>Não soma nem subtrai do saldo do dia ou do mês</p>
+              <h2 id="odoFormTitle">Odômetro e Lucro Estimado KM (Separado)</h2>
+              <p>Data: <strong id="odoDateLabel"></strong> · Não soma no saldo</p>
             </div>
           </div>
         </div>
@@ -391,7 +391,15 @@
         </div>
 
         <div id="odoPreview" class="summary-strip">Preencha KM inicial e final para ver KM rodados, custo estimado e lucro estimado do dia.</div>
-        <button class="btn-primary-sm" style="margin-top:10px;width:100%;" onclick="applyOdometerShift()">Registrar KM na Data Selecionada</button>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button id="odoSaveBtn" class="btn-primary-sm" style="flex:1;" onclick="applyOdometerShift()">Registrar KM na Data Selecionada</button>
+          <button id="odoCancelBtn" class="btn-secondary" style="display:none;" onclick="cancelOdoEdit()">Cancelar</button>
+        </div>
+
+        <div style="margin-top:12px;">
+          <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px;">KM lançados neste dia</div>
+          <div id="odoLogsList"></div>
+        </div>
       </div>
 
       <div class="card">
@@ -539,6 +547,7 @@
       shiftRunning: false,
       hiddenValues: false,
       editingExpenseId: null,
+      editingOdoId: null,
       config: { costPerKm: 0.65, goalPerKm: 1.50 }
     };
 
@@ -550,14 +559,22 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(defaultState);
         const parsed = JSON.parse(raw);
-        return { ...structuredClone(defaultState), ...parsed, days: parsed.days || {}, config: { ...defaultState.config, ...(parsed.config || {}) } };
+        const merged = { ...structuredClone(defaultState), ...parsed, days: parsed.days || {}, config: { ...defaultState.config, ...(parsed.config || {}) } };
+        Object.values(merged.days).forEach(d => {
+          d.odoLogs = (d.odoLogs || []).map((o, i) => ({ id: o.id || `odo_${i}_${Date.now()}`, ...o }));
+        });
+        return merged;
       } catch {
         return structuredClone(defaultState);
       }
     }
 
     function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-    function getDay(d) { if (!state.days[d]) state.days[d] = createEmptyDay(); return state.days[d]; }
+    function getDay(d) {
+      if (!state.days[d]) state.days[d] = createEmptyDay();
+      if (!Array.isArray(state.days[d].odoLogs)) state.days[d].odoLogs = [];
+      return state.days[d];
+    }
     function fmtMoney(v) { return state.hiddenValues ? "R$ ••••" : (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
     function fmtKm(v) { return (Number(v) || 0).toFixed(1).replace(".", ",") + " km"; }
     function fmtDuration(s) { return `${Math.floor(s / 3600)}h${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}`; }
@@ -597,10 +614,14 @@
       state.selectedDate = val;
       state.selectedMonth = val.slice(0, 7);
       state.editingExpenseId = null;
+      state.editingOdoId = null;
       document.getElementById("monthPicker").value = state.selectedMonth;
       const day = getDay(state.selectedDate);
       document.getElementById("odoStart").value = day.lastOdoStart !== "" ? day.lastOdoStart : "";
       document.getElementById("odoEnd").value = "";
+      document.getElementById("odoFormTitle").textContent = "Odômetro e Lucro Estimado KM (Separado)";
+      document.getElementById("odoSaveBtn").textContent = "Registrar KM na Data Selecionada";
+      document.getElementById("odoCancelBtn").style.display = "none";
       saveState();
       renderAll();
       previewOdometer();
@@ -653,15 +674,56 @@
       const e = parseFloat(document.getElementById("odoEnd").value);
       if (isNaN(s) || isNaN(e) || e < s) { showToast("Informe KM inicial e final válidos"); return; }
       const diffKm = e - s;
+      const cost = diffKm * state.config.costPerKm;
       const day = getDay(state.selectedDate);
+
+      if (state.editingOdoId) {
+        const item = day.odoLogs.find(o => o.id === state.editingOdoId);
+        if (item) { item.start = s; item.end = e; item.km = diffKm; item.cost = cost; }
+        state.editingOdoId = null;
+        showToast("KM atualizado");
+      } else {
+        day.odoLogs.unshift({ id: Date.now() + "_" + Math.random().toString(36).slice(2, 6), start: s, end: e, km: diffKm, cost });
+        showToast("KM registrado (separado do saldo)");
+      }
       day.lastOdoStart = e;
-      day.odoLogs.unshift({ start: s, end: e, km: diffKm, cost: diffKm * state.config.costPerKm });
+      cancelOdoEdit(false);
       document.getElementById("odoStart").value = e;
-      document.getElementById("odoEnd").value = "";
       saveState();
       renderAll();
       previewOdometer();
-      showToast("KM registrado (separado do saldo)");
+    }
+
+    function startEditOdo(id) {
+      const item = getDay(state.selectedDate).odoLogs.find(o => o.id === id);
+      if (!item) return;
+      state.editingOdoId = id;
+      document.getElementById("odoFormTitle").textContent = "Editar KM do Dia";
+      document.getElementById("odoStart").value = item.start;
+      document.getElementById("odoEnd").value = item.end;
+      document.getElementById("odoSaveBtn").textContent = "Salvar Alteração de KM";
+      document.getElementById("odoCancelBtn").style.display = "inline-block";
+      previewOdometer();
+    }
+
+    function cancelOdoEdit(clearState = true) {
+      if (clearState) state.editingOdoId = null;
+      document.getElementById("odoFormTitle").textContent = "Odômetro e Lucro Estimado KM (Separado)";
+      document.getElementById("odoEnd").value = "";
+      document.getElementById("odoSaveBtn").textContent = "Registrar KM na Data Selecionada";
+      document.getElementById("odoCancelBtn").style.display = "none";
+      previewOdometer();
+    }
+
+    function removeOdo(id) {
+      if (!confirm("Excluir este lançamento de KM?")) return;
+      const day = getDay(state.selectedDate);
+      day.odoLogs = day.odoLogs.filter(o => o.id !== id);
+      day.lastOdoStart = day.odoLogs[0]?.end ?? "";
+      if (state.editingOdoId === id) cancelOdoEdit();
+      saveState();
+      renderAll();
+      showToast("KM excluído");
     }
 
     function addAppRevenue(app, valId, cntId) {
@@ -831,7 +893,11 @@
     function renderLists() {
       const day = getDay(state.selectedDate);
       const dBR = fmtDateBR(state.selectedDate);
-      ["appsDateLabel", "revListDate", "expDateLabel", "expListDate", "anaDateLabel"].forEach(id => { document.getElementById(id).textContent = dBR; });
+      ["odoDateLabel", "appsDateLabel", "revListDate", "expDateLabel", "expListDate", "anaDateLabel"].forEach(id => { document.getElementById(id).textContent = dBR; });
+
+      document.getElementById("odoLogsList").innerHTML = day.odoLogs.length
+        ? day.odoLogs.map(o => `<div class="list-item"><div><strong>${fmtKm(o.km)}</strong><div style="font-size:11px;color:var(--muted);">${o.start} → ${o.end} · Custo: ${fmtMoney(o.cost)}</div></div><div style="display:flex;gap:6px;align-items:center;"><button class="btn-secondary" style="padding:4px 8px;font-size:11px;" onclick="startEditOdo('${o.id}')">Editar</button><button class="btn-del" onclick="removeOdo('${o.id}')">✕</button></div></div>`).join("")
+        : `<p style="color:var(--muted);font-size:12px;margin:0;">Nenhum KM registrado nesta data.</p>`;
 
       document.getElementById("revenuesList").innerHTML = day.revenues.length
         ? day.revenues.map(r => `<div class="list-item"><div><strong>${r.app}</strong> · ${r.cnt} corridas</div><div style="display:flex;gap:6px;align-items:center;"><span class="val-rev">${fmtMoney(r.val)}</span><button class="btn-del" onclick="removeRevenue('${r.id}')">✕</button></div></div>`).join("")

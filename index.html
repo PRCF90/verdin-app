@@ -501,6 +501,11 @@
       </div>
 
       <div class="card">
+        <h2 style="margin:0 0 6px;font-size:16px;">Mensal por App (<span id="monthlyAppsLabel"></span>)</h2>
+        <div id="monthlyAppsBox"></div>
+      </div>
+
+      <div class="card">
         <h2 style="margin:0 0 6px;font-size:16px;">Anual por App — 10% Trib. / 90% Não Trib.</h2>
         <div id="annualIrBox"></div>
       </div>
@@ -847,117 +852,4 @@
         return `<tr><td>${a}</td><td>${total.toFixed(2).replace(".", ",")}</td><td>${(total * 0.1).toFixed(2).replace(".", ",")}</td><td>${(total * 0.9).toFixed(2).replace(".", ",")}</td></tr>`;
       }).join("");
 
-      const totalGeral = APPS.reduce((s, a) => s + totals[a], 0);
-      const totalRow = `<tr><td><strong>Total Geral</strong></td><td><strong>${totalGeral.toFixed(2).replace(".", ",")}</strong></td><td><strong>${(totalGeral * 0.1).toFixed(2).replace(".", ",")}</strong></td><td><strong>${(totalGeral * 0.9).toFixed(2).replace(".", ",")}</strong></td></tr>`;
-
-      baixarExcelHtml(`verdin-anual-ir-${year}.xls`, `<h3>Relatório Anual e Apoio IR (10% / 90%) - ${year}</h3><table border="1"><tr><th>App</th><th>Total Recebido</th><th>10% Tributável (IR)</th><th>90% Não Tributável (IR)</th></tr>${irRows}${totalRow}</table>`);
-    }
-
-    function renderMonthSummary() {
-      const prefix = state.selectedMonth + "-";
-      document.getElementById("monthLabel").textContent = state.selectedMonth;
-      let rev = 0, exp = 0, rides = 0, km = 0, kmCost = 0;
-      Object.keys(state.days).filter(d => d.startsWith(prefix)).forEach(d => {
-        const t = dayTotals(state.days[d]);
-        rev += t.rev; exp += t.exp; rides += t.rides; km += t.km; kmCost += t.kmCost;
-      });
-      const profit = rev - exp;
-      document.getElementById("mRev").textContent = fmtMoney(rev);
-      document.getElementById("mExp").textContent = fmtMoney(exp);
-      const pEl = document.getElementById("mProfit");
-      pEl.textContent = fmtMoney(profit);
-      pEl.className = "month-box-val " + (profit < 0 ? "val-neg" : "val-pos");
-      document.getElementById("mRides").textContent = rides;
-      document.getElementById("mKm").textContent = fmtKm(km);
-      document.getElementById("mKmCost").textContent = fmtMoney(kmCost);
-    }
-
-    function renderDaySummary() {
-      const day = getDay(state.selectedDate);
-      const t = dayTotals(day);
-      document.getElementById("selectedDayText").textContent = fmtDateBR(state.selectedDate);
-      document.getElementById("dRev").textContent = fmtMoney(t.rev);
-      document.getElementById("dExp").textContent = fmtMoney(t.exp);
-      document.getElementById("dProfit").textContent = fmtMoney(t.profit);
-      document.getElementById("dMeta").textContent = `${t.rides} corridas · ${fmtKm(t.km)} · ${fmtDuration(day.seconds)}`;
-    }
-
-    function renderShiftUI() {
-      document.getElementById("shiftPill").classList.toggle("active", state.shiftRunning);
-      document.getElementById("shiftStatusText").textContent = state.shiftRunning ? "Turno ativo" : "Turno parado";
-      document.getElementById("startBtn").classList.toggle("running", state.shiftRunning);
-      document.getElementById("startIcon").textContent = state.shiftRunning ? "❚❚" : "▷";
-      document.getElementById("startLabel").textContent = state.shiftRunning ? "PAUSAR TURNO" : "COMEÇAR TURNO";
-    }
-
-    function renderLists() {
-      const day = getDay(state.selectedDate);
-      const dBR = fmtDateBR(state.selectedDate);
-      ["odoDateLabel", "appsDateLabel", "revListDate", "expDateLabel", "expListDate", "anaDateLabel"].forEach(id => { document.getElementById(id).textContent = dBR; });
-
-      document.getElementById("odoLogsList").innerHTML = day.odoLogs.length
-        ? day.odoLogs.map(o => `<div class="list-item"><div><strong>${fmtKm(o.km)}</strong><div style="font-size:11px;color:var(--muted);">${o.start} → ${o.end} · Custo: ${fmtMoney(o.cost)}</div></div><div style="display:flex;gap:6px;align-items:center;"><button class="btn-secondary" style="padding:4px 8px;font-size:11px;" onclick="startEditOdo('${o.id}')">Editar</button><button class="btn-del" onclick="removeOdo('${o.id}')">✕</button></div></div>`).join("")
-        : `<p style="color:var(--muted);font-size:12px;margin:0;">Nenhum KM registrado nesta data.</p>`;
-
-      document.getElementById("revenuesList").innerHTML = day.revenues.length
-        ? day.revenues.map(r => `<div class="list-item"><div><strong>${r.app}</strong> · ${r.cnt} corridas</div><div style="display:flex;gap:6px;align-items:center;"><span class="val-rev">${fmtMoney(r.val)}</span><button class="btn-del" onclick="removeRevenue('${r.id}')">✕</button></div></div>`).join("")
-        : `<p style="color:var(--muted);font-size:13px;margin:0;">Nenhuma receita nesta data.</p>`;
-
-      document.getElementById("expensesList").innerHTML = day.expensesList.length
-        ? day.expensesList.map(e => `<div class="list-item"><div><strong>${e.cat}</strong>${e.note ? `<div style="font-size:11px;color:var(--muted);">${e.note}</div>` : ""}</div><div style="display:flex;gap:6px;align-items:center;"><span class="val-exp">${fmtMoney(e.val)}</span><button class="btn-secondary" style="padding:4px 8px;font-size:11px;" onclick="startEditExpense('${e.id}')">Editar</button><button class="btn-del" onclick="removeExpense('${e.id}')">✕</button></div></div>`).join("")
-        : `<p style="color:var(--muted);font-size:13px;margin:0;">Nenhuma despesa nesta data.</p>`;
-    }
-
-    function renderAnalysis() {
-      const day = getDay(state.selectedDate);
-      const byApp = Object.fromEntries(APPS.map(a => [a, 0]));
-      day.revenues.forEach(r => { if (byApp[r.app] !== undefined) byApp[r.app] += r.val; });
-      const maxVal = Math.max(1, ...Object.values(byApp));
-      document.getElementById("appBreakdown").innerHTML = APPS.map(a => `<div class="bar-row"><div class="bar-top"><span>${a}</span><strong>${fmtMoney(byApp[a])}</strong></div><div class="bar-track"><div class="bar-fill" style="width:${(byApp[a] / maxVal) * 100}%"></div></div></div>`).join("");
-
-      const year = state.selectedMonth.slice(0, 4);
-      const yearTotals = Object.fromEntries(APPS.map(a => [a, 0]));
-      Object.keys(state.days).filter(d => d.startsWith(year + "-")).forEach(d => {
-        (state.days[d].revenues || []).forEach(r => { if (yearTotals[r.app] !== undefined) yearTotals[r.app] += r.val; });
-      });
-      const yearTotalGeral = APPS.reduce((s, a) => s + yearTotals[a], 0);
-
-      document.getElementById("annualIrBox").innerHTML = `
-        <table>
-          <thead><tr><th>App (${year})</th><th>Total</th><th>10% Trib.</th><th>90% Não Trib.</th></tr></thead>
-          <tbody>
-            ${APPS.map(a => {
-              const total = yearTotals[a];
-              return `<tr><td>${a}</td><td>${fmtMoney(total)}</td><td>${fmtMoney(total * 0.1)}</td><td>${fmtMoney(total * 0.9)}</td></tr>`;
-            }).join("")}
-            <tr>
-              <td><strong>Total Geral</strong></td>
-              <td><strong>${fmtMoney(yearTotalGeral)}</strong></td>
-              <td><strong>${fmtMoney(yearTotalGeral * 0.1)}</strong></td>
-              <td><strong>${fmtMoney(yearTotalGeral * 0.9)}</strong></td>
-            </tr>
-          </tbody>
-        </table>
-      `;
-    }
-
-    function renderAll() {
-      renderMonthSummary();
-      renderDaySummary();
-      renderShiftUI();
-      renderLists();
-      renderAnalysis();
-    }
-
-    document.getElementById("activeDateInput").value = state.selectedDate;
-    document.getElementById("monthPicker").value = state.selectedMonth;
-    const initDay = getDay(state.selectedDate);
-    if (initDay.lastOdoStart !== "") document.getElementById("odoStart").value = initDay.lastOdoStart;
-    if (state.shiftRunning) startTimer();
-    setInterval(() => { document.getElementById("clockText").textContent = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); }, 1000);
-    document.getElementById("clockText").textContent = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-    renderAll();
-    previewOdometer();
-  </script>
-</body>
-</html>
+      const totalGeral = APPS.reduce((s, a

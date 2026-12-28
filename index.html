@@ -17,14 +17,13 @@
       --green-neon-dark: #162604;
       --green-metric: #57e36b;
       --red-metric: #ff4d4f;
-      --amber-metric: #ffb020;
       --radius-lg: 18px;
       --radius-md: 14px;
       --radius-pill: 999px;
       --nav-height: 68px;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
@@ -137,11 +136,6 @@
       border-radius: 8px;
     }
 
-    .btn-icon:hover {
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.06);
-    }
-
     .stats-3col-month {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
@@ -185,9 +179,6 @@
     .mini-label {
       font-size: 11px;
       color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .mini-val {
@@ -209,7 +200,7 @@
     }
 
     .today-money {
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 800;
       margin-top: 3px;
     }
@@ -253,20 +244,17 @@
       color: var(--green-neon-dark);
       font-size: 16px;
       font-weight: 900;
-      letter-spacing: 0.4px;
       padding: 15px 20px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
-      box-shadow: 0 8px 24px rgba(140, 230, 28, 0.22);
     }
 
     .cta-start.running {
       background: #ffb020;
       color: #1f1400;
-      box-shadow: 0 8px 24px rgba(255, 176, 32, 0.22);
     }
 
     .bottom-nav {
@@ -298,30 +286,10 @@
       cursor: pointer;
     }
 
-    .nav-btn span.ico {
-      font-size: 17px;
-      line-height: 1;
-      padding: 3px 12px;
-      border-radius: 999px;
-    }
+    .nav-btn.active { color: var(--green-neon); }
 
-    .nav-btn.active {
-      color: var(--green-neon);
-    }
-
-    .nav-btn.active span.ico {
-      background: rgba(140, 230, 28, 0.15);
-    }
-
-    .view {
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .view.active {
-      display: flex;
-    }
+    .view { display: none; flex-direction: column; gap: 10px; }
+    .view.active { display: flex; }
 
     .form-grid {
       display: grid;
@@ -338,32 +306,16 @@
       align-items: end;
     }
 
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .field label {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .field input,
-    .field select {
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11px; color: var(--muted); }
+    .field input, .field select {
       background: var(--bg-card-2);
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 10px;
       padding: 9px 10px;
       font-size: 14px;
-      outline: none;
       width: 100%;
-    }
-
-    .field input:focus,
-    .field select:focus {
-      border-color: var(--green-neon);
     }
 
     .btn-secondary {
@@ -419,34 +371,12 @@
       gap: 8px;
     }
 
-    .list-item:last-child {
-      border-bottom: none;
-    }
+    .list-item:last-child { border-bottom: none; }
 
-    .bar-row {
-      margin-top: 10px;
-    }
-
-    .bar-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      margin-bottom: 4px;
-      gap: 8px;
-    }
-
-    .bar-track {
-      height: 8px;
-      border-radius: 999px;
-      background: var(--bg-card-2);
-      overflow: hidden;
-    }
-
-    .bar-fill {
-      height: 100%;
-      background: var(--green-neon);
-      border-radius: 999px;
-    }
+    .bar-row { margin-top: 10px; }
+    .bar-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+    .bar-track { height: 8px; border-radius: 999px; background: var(--bg-card-2); overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--green-neon); border-radius: 999px; }
 
     .toast {
       position: fixed;
@@ -462,12 +392,13 @@
       font-weight: 600;
       z-index: 50;
       transition: transform 0.25s ease;
-      white-space: nowrap;
     }
 
-    .toast.show {
-      transform: translateX(-50%) translateY(0);
-    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
+    th, td { border: 1px solid var(--border); padding: 6px; text-align: left; }
+    th { background: var(--bg-card-2); }
   </style>
 </head>
 <body>
@@ -475,9 +406,9 @@
 
   <div class="app-shell">
     <div class="topbar">
-      <span id="clockText">14:07</span>
+      <span id="clockText"></span>
       <div style="display:flex;align-items:center;gap:6px;">
-        <input id="activeDateInput" type="date" style="background:var(--bg-card-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:3px 6px;font-size:11px;" onchange="onActiveDateChange()" title="Data selecionada (permite retroativo)" />
+        <input id="activeDateInput" type="date" style="background:var(--bg-card-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:3px 6px;font-size:11px;" onchange="onActiveDateChange()" />
         <div id="shiftPill" class="live-pill">
           <span class="live-dot"></span>
           <span id="shiftStatusText">Turno parado</span>
@@ -493,7 +424,7 @@
             <div class="icon-badge">📅</div>
             <div class="title-group">
               <h2>Resumo do Mês (<span id="monthLabel"></span>)</h2>
-              <p>Receitas e despesas separadas + lucro líquido mensal</p>
+              <p>Saldo real: apenas receitas − despesas lançadas</p>
             </div>
           </div>
           <input id="monthPicker" type="month" style="background:var(--bg-card-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:4px 6px;font-size:11px;" onchange="onMonthPickerChange()" />
@@ -505,11 +436,11 @@
             <div id="mRev" class="month-box-val val-rev">R$ 0,00</div>
           </div>
           <div class="month-box">
-            <div class="month-box-label">Despesas do mês</div>
+            <div class="month-box-label">Despesas lançadas</div>
             <div id="mExp" class="month-box-val val-exp">R$ 0,00</div>
           </div>
           <div class="month-box">
-            <div class="month-box-label">Lucro do mês</div>
+            <div class="month-box-label">Lucro real mês</div>
             <div id="mProfit" class="month-box-val val-pos">R$ 0,00</div>
           </div>
         </div>
@@ -520,11 +451,11 @@
             <div id="mRides" class="mini-val">0</div>
           </div>
           <div>
-            <div class="mini-label">🚗 rodados</div>
+            <div class="mini-label">🚗 rodados (sep.)</div>
             <div id="mKm" class="mini-val">0,0 km</div>
           </div>
           <div>
-            <div class="mini-label">🛣️ custo KM</div>
+            <div class="mini-label">🛣️ custo KM (sep.)</div>
             <div id="mKmCost" class="mini-val">R$ 0,00</div>
           </div>
         </div>
@@ -534,7 +465,7 @@
         <div class="card-header-row">
           <div class="title-group">
             <h2>Dia selecionado: <span id="selectedDayText"></span></h2>
-            <p>Salvo por dia · mude a data no topo para lançar retroativo</p>
+            <p>Lucro real do dia não inclui KM estimado</p>
           </div>
           <button class="btn-icon" onclick="togglePrivacy()" title="Ocultar valores">👁</button>
         </div>
@@ -545,25 +476,25 @@
             <div id="dRev" class="today-money">R$ 0,00</div>
           </div>
           <div>
-            <div class="today-col-label">Despesas + KM</div>
+            <div class="today-col-label">Despesas</div>
             <div id="dExp" class="today-money expense">R$ 0,00</div>
           </div>
           <div>
-            <div class="today-col-label">Lucro dia</div>
+            <div class="today-col-label">Lucro real dia</div>
             <div id="dProfit" class="today-money profit">R$ 0,00</div>
           </div>
         </div>
         <div id="dMeta" class="today-meta">0 corridas · 0,0 km · 0h00</div>
       </div>
 
-      <!-- ODÔMETRO DO TURNO -->
+      <!-- CAMPO SEPARADO: ODÔMETRO E LUCRO ESTIMADO POR KM -->
       <div class="card">
         <div class="card-header-row">
           <div style="display:flex;align-items:flex-start;gap:10px;">
             <div class="icon-badge">🛣️</div>
             <div class="title-group">
-              <h2>Odômetro do Dia (KM)</h2>
-              <p>KM inicial e final para a data selecionada</p>
+              <h2>Odômetro e Lucro Estimado KM (Separado)</h2>
+              <p>Não soma nem subtrai do saldo do dia ou do mês</p>
             </div>
           </div>
         </div>
@@ -580,7 +511,7 @@
         </div>
 
         <div id="odoPreview" class="summary-strip">
-          Preencha KM inicial e final para calcular o total rodado e o custo do dia.
+          Preencha KM inicial e final para ver KM rodados, custo estimado e lucro estimado do dia.
         </div>
 
         <button class="btn-primary-sm" style="margin-top:10px;width:100%;" onclick="applyOdometerShift()">
@@ -591,7 +522,7 @@
       <div class="card">
         <div class="title-group">
           <h2>Apps suportados</h2>
-          <p>Lance receitas e corridas em 99 Food, Keeta, iFood e Verdin</p>
+          <p>99 Food, Keeta, iFood e Verdin</p>
         </div>
         <div class="app-badges">
           <span class="app-chip n99">99 Food</span>
@@ -607,76 +538,48 @@
       </button>
     </section>
 
-    <!-- ABA APPS / RECEITAS -->
+    <!-- ABA APPS -->
     <section id="view-apps" class="view">
       <div class="card">
         <h2 style="margin:0;font-size:16px;">Receitas e Corridas por App</h2>
-        <p style="margin:4px 0 6px;color:var(--muted);font-size:12px;">Data de lançamento: <strong id="appsDateLabel"></strong></p>
+        <p style="margin:4px 0 6px;color:var(--muted);font-size:12px;">Data: <strong id="appsDateLabel"></strong></p>
 
-        <!-- 99 Food -->
         <div class="form-grid-3">
-          <div class="field">
-            <label><span class="app-chip n99">99 Food</span> Valor (R$)</label>
-            <input id="val99Food" type="number" step="0.01" placeholder="0,00" />
-          </div>
-          <div class="field">
-            <label>Nº corridas</label>
-            <input id="cnt99Food" type="number" step="1" min="0" placeholder="0" />
-          </div>
+          <div class="field"><label><span class="app-chip n99">99 Food</span> Valor (R$)</label><input id="val99Food" type="number" step="0.01" /></div>
+          <div class="field"><label>Nº corridas</label><input id="cnt99Food" type="number" step="1" min="0" /></div>
           <button class="btn-primary-sm" onclick="addAppRevenue('99 Food', 'val99Food', 'cnt99Food')">Salvar</button>
         </div>
 
-        <!-- Keeta -->
         <div class="form-grid-3">
-          <div class="field">
-            <label><span class="app-chip keeta">Keeta</span> Valor (R$)</label>
-            <input id="valKeeta" type="number" step="0.01" placeholder="0,00" />
-          </div>
-          <div class="field">
-            <label>Nº corridas</label>
-            <input id="cntKeeta" type="number" step="1" min="0" placeholder="0" />
-          </div>
+          <div class="field"><label><span class="app-chip keeta">Keeta</span> Valor (R$)</label><input id="valKeeta" type="number" step="0.01" /></div>
+          <div class="field"><label>Nº corridas</label><input id="cntKeeta" type="number" step="1" min="0" /></div>
           <button class="btn-primary-sm" onclick="addAppRevenue('Keeta', 'valKeeta', 'cntKeeta')">Salvar</button>
         </div>
 
-        <!-- iFood -->
         <div class="form-grid-3">
-          <div class="field">
-            <label><span class="app-chip ifood">iFood</span> Valor (R$)</label>
-            <input id="valIfood" type="number" step="0.01" placeholder="0,00" />
-          </div>
-          <div class="field">
-            <label>Nº corridas</label>
-            <input id="cntIfood" type="number" step="1" min="0" placeholder="0" />
-          </div>
+          <div class="field"><label><span class="app-chip ifood">iFood</span> Valor (R$)</label><input id="valIfood" type="number" step="0.01" /></div>
+          <div class="field"><label>Nº corridas</label><input id="cntIfood" type="number" step="1" min="0" /></div>
           <button class="btn-primary-sm" onclick="addAppRevenue('iFood', 'valIfood', 'cntIfood')">Salvar</button>
         </div>
 
-        <!-- Verdin -->
         <div class="form-grid-3">
-          <div class="field">
-            <label><span class="app-chip verdin">Verdin</span> Valor (R$)</label>
-            <input id="valVerdin" type="number" step="0.01" placeholder="0,00" />
-          </div>
-          <div class="field">
-            <label>Nº corridas</label>
-            <input id="cntVerdin" type="number" step="1" min="0" placeholder="0" />
-          </div>
+          <div class="field"><label><span class="app-chip verdin">Verdin</span> Valor (R$)</label><input id="valVerdin" type="number" step="0.01" /></div>
+          <div class="field"><label>Nº corridas</label><input id="cntVerdin" type="number" step="1" min="0" /></div>
           <button class="btn-primary-sm" onclick="addAppRevenue('Verdin', 'valVerdin', 'cntVerdin')">Salvar</button>
         </div>
       </div>
 
       <div class="card">
         <h2 style="margin:0 0 6px;font-size:16px;">Receitas da Data (<span id="revListDate"></span>)</h2>
-        <div id="revenuesList"><p style="color:var(--muted);font-size:13px;margin:0;">Nenhuma receita nesta data.</p></div>
+        <div id="revenuesList"></div>
       </div>
     </section>
 
     <!-- ABA DESPESAS -->
     <section id="view-despesas" class="view">
       <div class="card">
-        <h2 style="margin:0;font-size:16px;">Lançar Despesa (Atual ou Retroativa)</h2>
-        <p style="margin:4px 0 8px;color:var(--muted);font-size:12px;">Data de lançamento: <strong id="expDateLabel"></strong></p>
+        <h2 id="expFormTitle" style="margin:0;font-size:16px;">Lançar Despesa</h2>
+        <p style="margin:4px 0 8px;color:var(--muted);font-size:12px;">Data: <strong id="expDateLabel"></strong></p>
 
         <div class="form-grid">
           <div class="field">
@@ -700,24 +603,32 @@
           <input id="expNote" type="text" placeholder="Ex: Abastecimento / troca de óleo" />
         </div>
 
-        <button class="btn-primary-sm" style="margin-top:10px;width:100%;" onclick="addExpense()">
-          Adicionar Despesa
-        </button>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button id="expSaveBtn" class="btn-primary-sm" style="flex:1;" onclick="addOrUpdateExpense()">Adicionar Despesa</button>
+          <button id="expCancelBtn" class="btn-secondary" style="display:none;" onclick="cancelExpenseEdit()">Cancelar</button>
+        </div>
       </div>
 
       <div class="card">
         <h2 style="margin:0 0 6px;font-size:16px;">Despesas da Data (<span id="expListDate"></span>)</h2>
-        <div id="expensesList"><p style="color:var(--muted);font-size:13px;margin:0;">Nenhuma despesa nesta data.</p></div>
+        <div id="expensesList"></div>
       </div>
     </section>
 
-    <!-- ABA ANÁLISE -->
+    <!-- ABA ANÁLISE / EXCEL / IR -->
     <section id="view-analise" class="view">
       <div class="card">
         <h2 style="margin:0;font-size:16px;">Análise por App na Data (<span id="anaDateLabel"></span>)</h2>
-        <p style="margin:4px 0 10px;color:var(--muted);font-size:12px;">99 Food, Keeta, iFood e Verdin.</p>
         <div id="appBreakdown"></div>
-        <button class="btn-secondary" style="margin-top:14px;width:100%;" onclick="exportMonthCsv()">Exportar Mês Selecionado (CSV)</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+          <button class="btn-secondary" onclick="exportMonthExcel()">Exportar Mês (Excel)</button>
+          <button class="btn-primary-sm" onclick="exportYearExcel()">Exportar Anual + IR (Excel)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 6px;font-size:16px;">Anual por App e 10% Tributável (Apoio IR)</h2>
+        <div id="annualIrBox"></div>
       </div>
     </section>
 
@@ -725,7 +636,6 @@
     <section id="view-ajustes" class="view">
       <div class="card">
         <h2 style="margin:0;font-size:16px;">Custo do KM e Dados</h2>
-        <p style="margin:4px 0 8px;color:var(--muted);font-size:12px;">Custo por KM aplicado ao calcular despesas de deslocamento.</p>
         <div class="form-grid">
           <div class="field">
             <label>Custo por KM (R$)</label>
@@ -744,66 +654,35 @@
     </section>
   </div>
 
-  <!-- BARRA INFERIOR -->
   <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="inicio" onclick="openTab('inicio')">
-      <span class="ico">🏠</span>
-      <span>Início</span>
-    </button>
-    <button class="nav-btn" data-tab="apps" onclick="openTab('apps')">
-      <span class="ico">📱</span>
-      <span>Apps</span>
-    </button>
-    <button class="nav-btn" data-tab="despesas" onclick="openTab('despesas')">
-      <span class="ico">💸</span>
-      <span>Despesas</span>
-    </button>
-    <button class="nav-btn" data-tab="analise" onclick="openTab('analise')">
-      <span class="ico">📊</span>
-      <span>Análise</span>
-    </button>
-    <button class="nav-btn" data-tab="ajustes" onclick="openTab('ajustes')">
-      <span class="ico">⚙</span>
-      <span>Ajustes</span>
-    </button>
+    <button class="nav-btn active" data-tab="inicio" onclick="openTab('inicio')"><span>🏠</span><span>Início</span></button>
+    <button class="nav-btn" data-tab="apps" onclick="openTab('apps')"><span>📱</span><span>Apps</span></button>
+    <button class="nav-btn" data-tab="despesas" onclick="openTab('despesas')"><span>💸</span><span>Despesas</span></button>
+    <button class="nav-btn" data-tab="analise" onclick="openTab('analise')"><span>📊</span><span>Análise</span></button>
+    <button class="nav-btn" data-tab="ajustes" onclick="openTab('ajustes')"><span>⚙</span><span>Ajustes</span></button>
   </nav>
 
   <script>
-    const STORAGE_KEY = "verdin_daily_retro_v1";
+    const STORAGE_KEY = "verdin_daily_retro_v2";
+    const APPS = ["99 Food", "Keeta", "iFood", "Verdin"];
 
     function todayISO() {
       const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, "0");
-      const d = String(now.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     }
 
     function createEmptyDay() {
-      return {
-        gross: 0,
-        rides: 0,
-        expenses: 0,
-        km: 0,
-        kmCost: 0,
-        seconds: 0,
-        lastOdoStart: "",
-        revenues: [],
-        expensesList: [],
-        odoLogs: []
-      };
+      return { seconds: 0, lastOdoStart: "", revenues: [], expensesList: [], odoLogs: [] };
     }
 
     const defaultState = {
       selectedDate: todayISO(),
       selectedMonth: todayISO().slice(0, 7),
-      days: {}, // chave: "AAAA-MM-DD"
+      days: {},
       shiftRunning: false,
       hiddenValues: false,
-      config: {
-        costPerKm: 0.65,
-        goalPerKm: 1.50
-      }
+      editingExpenseId: null,
+      config: { costPerKm: 0.65, goalPerKm: 1.50 }
     };
 
     let state = loadState();
@@ -814,66 +693,42 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(defaultState);
         const parsed = JSON.parse(raw);
-        return {
-          ...structuredClone(defaultState),
-          ...parsed,
-          days: parsed.days || {},
-          config: { ...defaultState.config, ...(parsed.config || {}) }
-        };
+        return { ...structuredClone(defaultState), ...parsed, days: parsed.days || {}, config: { ...defaultState.config, ...(parsed.config || {}) } };
       } catch {
         return structuredClone(defaultState);
       }
     }
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function getDay(dateStr) {
-      if (!state.days[dateStr]) {
-        state.days[dateStr] = createEmptyDay();
-      }
-      return state.days[dateStr];
-    }
-
-    function fmtMoney(v) {
-      if (state.hiddenValues) return "R$ ••••";
-      return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-    }
-
-    function fmtKm(v) {
-      return v.toFixed(1).replace(".", ",") + " km";
-    }
-
-    function fmtDuration(sec) {
-      const h = Math.floor(sec / 3600);
-      const m = Math.floor((sec % 3600) / 60);
-      return `${h}h${String(m).padStart(2, "0")}`;
-    }
-
-    function fmtDateBR(iso) {
-      const [y, m, d] = iso.split("-");
-      return `${d}/${m}/${y}`;
-    }
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function getDay(d) { if (!state.days[d]) state.days[d] = createEmptyDay(); return state.days[d]; }
+    function fmtMoney(v) { return state.hiddenValues ? "R$ ••••" : (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
+    function fmtKm(v) { return (Number(v) || 0).toFixed(1).replace(".", ",") + " km"; }
+    function fmtDuration(s) { return `${Math.floor(s / 3600)}h${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}`; }
+    function fmtDateBR(iso) { const [y, m, d] = iso.split("-"); return `${d}/${m}/${y}`; }
 
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove("show"), 2300);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
     }
 
-    function openTab(tabName) {
+    function dayTotals(d) {
+      const rev = (d.revenues || []).reduce((s, r) => s + (Number(r.val) || 0), 0);
+      const rides = (d.revenues || []).reduce((s, r) => s + (Number(r.cnt) || 0), 0);
+      const exp = (d.expensesList || []).reduce((s, e) => s + (Number(e.val) || 0), 0);
+      const km = (d.odoLogs || []).reduce((s, o) => s + (Number(o.km) || 0), 0);
+      const kmCost = (d.odoLogs || []).reduce((s, o) => s + (Number(o.cost) || 0), 0);
+      return { rev, rides, exp, profit: rev - exp, km, kmCost };
+    }
+
+    function openTab(tab) {
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-      document.getElementById("view-" + tabName).classList.add("active");
-
-      document.querySelectorAll(".nav-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.tab === tabName);
-      });
-
-      if (tabName === "analise") renderAnalysis();
-      if (tabName === "ajustes") {
+      document.getElementById("view-" + tab).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      if (tab === "analise") renderAnalysis();
+      if (tab === "ajustes") {
         document.getElementById("cfgCostKm").value = state.config.costPerKm;
         document.getElementById("cfgGoalKm").value = state.config.goalPerKm;
       }
@@ -884,6 +739,7 @@
       if (!val) return;
       state.selectedDate = val;
       state.selectedMonth = val.slice(0, 7);
+      state.editingExpenseId = null;
       document.getElementById("monthPicker").value = state.selectedMonth;
       const day = getDay(state.selectedDate);
       document.getElementById("odoStart").value = day.lastOdoStart !== "" ? day.lastOdoStart : "";
@@ -891,33 +747,20 @@
       saveState();
       renderAll();
       previewOdometer();
-      showToast(`Data alterada para ${fmtDateBR(state.selectedDate)}`);
     }
 
     function onMonthPickerChange() {
-      const mVal = document.getElementById("monthPicker").value;
-      if (!mVal) return;
-      state.selectedMonth = mVal;
+      state.selectedMonth = document.getElementById("monthPicker").value || state.selectedMonth;
       saveState();
       renderMonthSummary();
+      renderAnalysis();
     }
 
-    function togglePrivacy() {
-      state.hiddenValues = !state.hiddenValues;
-      saveState();
-      renderAll();
-    }
+    function togglePrivacy() { state.hiddenValues = !state.hiddenValues; saveState(); renderAll(); }
 
     function toggleShift() {
-      if (!state.shiftRunning) {
-        state.shiftRunning = true;
-        startTimer();
-        showToast("Turno iniciado");
-      } else {
-        state.shiftRunning = false;
-        stopTimer();
-        showToast("Turno pausado");
-      }
+      state.shiftRunning = !state.shiftRunning;
+      if (state.shiftRunning) startTimer(); else stopTimer();
       saveState();
       renderShiftUI();
     }
@@ -934,18 +777,17 @@
       }, 1000);
     }
 
-    function stopTimer() {
-      if (timerId) clearInterval(timerId);
-      timerId = null;
-    }
+    function stopTimer() { if (timerId) clearInterval(timerId); timerId = null; }
 
     function previewOdometer() {
       const s = parseFloat(document.getElementById("odoStart").value);
       const e = parseFloat(document.getElementById("odoEnd").value);
       const box = document.getElementById("odoPreview");
+      const day = getDay(state.selectedDate);
+      const { rev } = dayTotals(day);
 
       if (isNaN(s) || isNaN(e)) {
-        box.textContent = "Preencha KM inicial e final para calcular o total rodado e o custo do dia.";
+        box.textContent = "Preencha KM inicial e final para ver KM rodados, custo estimado e lucro estimado do dia.";
         return;
       }
       if (e < s) {
@@ -954,334 +796,229 @@
       }
       const diffKm = e - s;
       const cost = diffKm * state.config.costPerKm;
-      box.innerHTML = `Total deste trecho: <strong>${fmtKm(diffKm)}</strong> · Custo do KM (${fmtMoney(state.config.costPerKm)}/km): <strong style="color:var(--red-metric);">${cost.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</strong>`;
+      const estProfit = rev - cost;
+      box.innerHTML = `KM: <strong>${fmtKm(diffKm)}</strong> · Custo KM: <strong style="color:var(--red-metric);">${fmtMoney(cost)}</strong> · Lucro estimado KM: <strong style="color:var(--green-metric);">${fmtMoney(estProfit)}</strong>`;
     }
 
     function applyOdometerShift() {
       const s = parseFloat(document.getElementById("odoStart").value);
       const e = parseFloat(document.getElementById("odoEnd").value);
-
-      if (isNaN(s) || isNaN(e) || e < s) {
-        showToast("Informe KM inicial e final válidos (final ≥ inicial)");
-        return;
-      }
-
+      if (isNaN(s) || isNaN(e) || e < s) { showToast("Informe KM inicial e final válidos"); return; }
       const diffKm = e - s;
       const cost = diffKm * state.config.costPerKm;
       const day = getDay(state.selectedDate);
-
-      day.km += diffKm;
-      day.kmCost += cost;
       day.lastOdoStart = e;
       day.odoLogs.unshift({ start: s, end: e, km: diffKm, cost });
-
       document.getElementById("odoStart").value = e;
       document.getElementById("odoEnd").value = "";
-
       saveState();
       renderAll();
       previewOdometer();
-      showToast(`KM registrado em ${fmtDateBR(state.selectedDate)}: +${fmtKm(diffKm)}`);
+      showToast("KM registrado (separado do saldo)");
     }
 
-    function addAppRevenue(appName, valInputId, cntInputId) {
-      const val = parseFloat(document.getElementById(valInputId).value) || 0;
-      const cnt = parseInt(document.getElementById(cntInputId).value, 10) || 0;
-
-      if (val <= 0 && cnt <= 0) {
-        showToast(`Informe valor ou corridas para ${appName}`);
-        return;
-      }
-
+    function addAppRevenue(app, valId, cntId) {
+      const val = parseFloat(document.getElementById(valId).value) || 0;
+      const cnt = parseInt(document.getElementById(cntId).value, 10) || 0;
+      if (val <= 0 && cnt <= 0) { showToast("Informe valor ou corridas"); return; }
       const day = getDay(state.selectedDate);
-      day.gross += val;
-      day.rides += cnt;
-      day.revenues.unshift({
-        id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        app: appName,
-        val,
-        cnt,
-        date: state.selectedDate
-      });
-
-      document.getElementById(valInputId).value = "";
-      document.getElementById(cntInputId).value = "";
-
+      day.revenues.unshift({ id: Date.now() + "_" + Math.random().toString(36).slice(2, 6), app, val, cnt });
+      document.getElementById(valId).value = "";
+      document.getElementById(cntId).value = "";
       saveState();
       renderAll();
-      showToast(`${appName} salvo em ${fmtDateBR(state.selectedDate)}`);
+      showToast(`${app} salvo`);
     }
 
     function removeRevenue(id) {
       const day = getDay(state.selectedDate);
-      const idx = day.revenues.findIndex(r => r.id === id);
-      if (idx === -1) return;
-      const removed = day.revenues[idx];
-      day.gross = Math.max(0, day.gross - removed.val);
-      day.rides = Math.max(0, day.rides - removed.cnt);
-      day.revenues.splice(idx, 1);
+      day.revenues = day.revenues.filter(r => r.id !== id);
       saveState();
       renderAll();
-      showToast("Receita removida");
     }
 
-    function addExpense() {
+    function addOrUpdateExpense() {
       const cat = document.getElementById("expCategory").value;
       const val = parseFloat(document.getElementById("expValue").value) || 0;
       const note = document.getElementById("expNote").value.trim();
-
-      if (val <= 0) {
-        showToast("Informe um valor de despesa maior que zero");
-        return;
-      }
+      if (val <= 0) { showToast("Informe um valor maior que zero"); return; }
 
       const day = getDay(state.selectedDate);
-      day.expenses += val;
-      day.expensesList.unshift({
-        id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        cat,
-        val,
-        note,
-        date: state.selectedDate
-      });
-
-      document.getElementById("expValue").value = "";
-      document.getElementById("expNote").value = "";
-
+      if (state.editingExpenseId) {
+        const item = day.expensesList.find(e => e.id === state.editingExpenseId);
+        if (item) { item.cat = cat; item.val = val; item.note = note; }
+        state.editingExpenseId = null;
+        showToast("Despesa atualizada");
+      } else {
+        day.expensesList.unshift({ id: Date.now() + "_" + Math.random().toString(36).slice(2, 6), cat, val, note });
+        showToast("Despesa adicionada");
+      }
+      cancelExpenseEdit(false);
       saveState();
       renderAll();
-      showToast(`Despesa salva em ${fmtDateBR(state.selectedDate)}`);
+    }
+
+    function startEditExpense(id) {
+      const item = getDay(state.selectedDate).expensesList.find(e => e.id === id);
+      if (!item) return;
+      state.editingExpenseId = id;
+      document.getElementById("expFormTitle").textContent = "Editar Despesa";
+      document.getElementById("expCategory").value = item.cat;
+      document.getElementById("expValue").value = item.val;
+      document.getElementById("expNote").value = item.note || "";
+      document.getElementById("expSaveBtn").textContent = "Salvar Alteração";
+      document.getElementById("expCancelBtn").style.display = "inline-block";
+    }
+
+    function cancelExpenseEdit(clearState = true) {
+      if (clearState) state.editingExpenseId = null;
+      document.getElementById("expFormTitle").textContent = "Lançar Despesa";
+      document.getElementById("expValue").value = "";
+      document.getElementById("expNote").value = "";
+      document.getElementById("expSaveBtn").textContent = "Adicionar Despesa";
+      document.getElementById("expCancelBtn").style.display = "none";
     }
 
     function removeExpense(id) {
+      if (!confirm("Excluir esta despesa?")) return;
       const day = getDay(state.selectedDate);
-      const idx = day.expensesList.findIndex(e => e.id === id);
-      if (idx === -1) return;
-      const removed = day.expensesList[idx];
-      day.expenses = Math.max(0, day.expenses - removed.val);
-      day.expensesList.splice(idx, 1);
+      day.expensesList = day.expensesList.filter(e => e.id !== id);
+      if (state.editingExpenseId === id) cancelExpenseEdit();
       saveState();
       renderAll();
-      showToast("Despesa removida");
+      showToast("Despesa excluída");
     }
 
     function saveConfig() {
       const c = parseFloat(document.getElementById("cfgCostKm").value);
       const g = parseFloat(document.getElementById("cfgGoalKm").value);
-      if (isNaN(c) || c < 0 || isNaN(g) || g <= 0) {
-        showToast("Valores inválidos");
-        return;
-      }
-      state.config.costPerKm = c;
-      state.config.goalPerKm = g;
+      if (isNaN(c) || c < 0 || isNaN(g) || g <= 0) { showToast("Valores inválidos"); return; }
+      state.config = { costPerKm: c, goalPerKm: g };
       saveState();
       previewOdometer();
-      showToast("Configurações salvas");
-    }
-
-    function exportMonthCsv() {
-      const prefix = state.selectedMonth + "-";
-      let csv = "Data;Tipo;Origem_ou_Categoria;Corridas;Valor_RS;Observacao\n";
-      Object.keys(state.days)
-        .filter(d => d.startsWith(prefix))
-        .sort()
-        .forEach(d => {
-          const day = state.days[d];
-          day.revenues.forEach(r => {
-            csv += `${d};Receita;${r.app};${r.cnt};${r.val.toFixed(2).replace(".", ",")};-\n`;
-          });
-          day.expensesList.forEach(e => {
-            csv += `${d};Despesa;${e.cat};0;-${e.val.toFixed(2).replace(".", ",")};"${e.note || ""}"\n`;
-          });
-          if (day.kmCost > 0) {
-            csv += `${d};Custo KM;Odometro (${day.km.toFixed(1)} km);0;-${day.kmCost.toFixed(2).replace(".", ",")};-\n`;
-          }
-        });
-
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `resumo-mensal-${state.selectedMonth}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("CSV mensal exportado");
+      showToast("Ajustes salvos");
     }
 
     function resetAllData() {
-      stopTimer();
+      if (!confirm("Apagar todos os dados salvos?")) return;
       state = structuredClone(defaultState);
-      document.getElementById("activeDateInput").value = state.selectedDate;
-      document.getElementById("monthPicker").value = state.selectedMonth;
-      document.getElementById("odoStart").value = "";
-      document.getElementById("odoEnd").value = "";
       saveState();
       renderAll();
-      previewOdometer();
-      showToast("Todos os dados foram zerados");
+      showToast("Dados zerados");
+    }
+
+    function baixarExcelHtml(nomeArquivo, html) {
+      const blob = new Blob([`\uFEFF<html><head><meta charset="UTF-8"></head><body>${html}</body></html>`], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = nomeArquivo;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportMonthExcel() {
+      const m = state.selectedMonth;
+      const rows = [];
+      Object.keys(state.days).sort().filter(d => d.startsWith(m + "-")).forEach(d => {
+        const day = state.days[d];
+        (day.revenues || []).forEach(r => rows.push(`<tr><td>${d}</td><td>Receita</td><td>${r.app}</td><td>${r.cnt}</td><td>${r.val.toFixed(2).replace(".", ",")}</td></tr>`));
+        (day.expensesList || []).forEach(e => rows.push(`<tr><td>${d}</td><td>Despesa</td><td>${e.cat}</td><td></td><td>${(-e.val).toFixed(2).replace(".", ",")}</td></tr>`));
+      });
+      baixarExcelHtml(`verdin-mes-${m}.xls`, `<h3>Relatório Mensal ${m}</h3><table border="1"><tr><th>Data</th><th>Tipo</th><th>Origem/Categoria</th><th>Corridas</th><th>Valor (R$)</th></tr>${rows.join("")}</table>`);
+    }
+
+    function exportYearExcel() {
+      const year = state.selectedMonth.slice(0, 4);
+      const totals = Object.fromEntries(APPS.map(a => [a, 0]));
+      Object.keys(state.days).filter(d => d.startsWith(year + "-")).forEach(d => {
+        (state.days[d].revenues || []).forEach(r => { if (totals[r.app] !== undefined) totals[r.app] += Number(r.val) || 0; });
+      });
+      const irRows = APPS.map(a => `<tr><td>${a}</td><td>${totals[a].toFixed(2).replace(".", ",")}</td><td>${(totals[a] * 0.1).toFixed(2).replace(".", ",")}</td></tr>`).join("");
+      baixarExcelHtml(`verdin-anual-ir-${year}.xls`, `<h3>Relatório Anual e Apoio IR (10%) - ${year}</h3><table border="1"><tr><th>App</th><th>Total Recebido</th><th>10% Tributável (IR)</th></tr>${irRows}</table>`);
     }
 
     function renderMonthSummary() {
       const prefix = state.selectedMonth + "-";
-      let rev = 0;
-      let expOnly = 0;
-      let kmCost = 0;
-      let km = 0;
-      let rides = 0;
-
-      Object.keys(state.days).forEach(dateKey => {
-        if (dateKey.startsWith(prefix)) {
-          const d = state.days[dateKey];
-          rev += d.gross || 0;
-          expOnly += d.expenses || 0;
-          kmCost += d.kmCost || 0;
-          km += d.km || 0;
-          rides += d.rides || 0;
-        }
-      });
-
-      const totalMonthExpenses = expOnly + kmCost;
-      const monthProfit = rev - totalMonthExpenses;
-
       document.getElementById("monthLabel").textContent = state.selectedMonth;
+      let rev = 0, exp = 0, rides = 0, km = 0, kmCost = 0;
+      Object.keys(state.days).filter(d => d.startsWith(prefix)).forEach(d => {
+        const t = dayTotals(state.days[d]);
+        rev += t.rev; exp += t.exp; rides += t.rides; km += t.km; kmCost += t.kmCost;
+      });
+      const profit = rev - exp;
       document.getElementById("mRev").textContent = fmtMoney(rev);
-      document.getElementById("mExp").textContent = fmtMoney(totalMonthExpenses);
-
-      const profitEl = document.getElementById("mProfit");
-      profitEl.textContent = fmtMoney(monthProfit);
-      profitEl.className = "month-box-val " + (monthProfit >= 0 ? "val-pos" : "val-neg");
-
+      document.getElementById("mExp").textContent = fmtMoney(exp);
+      const pEl = document.getElementById("mProfit");
+      pEl.textContent = fmtMoney(profit);
+      pEl.className = "month-box-val " + (profit < 0 ? "val-neg" : "val-pos");
       document.getElementById("mRides").textContent = rides;
       document.getElementById("mKm").textContent = fmtKm(km);
       document.getElementById("mKmCost").textContent = fmtMoney(kmCost);
     }
 
     function renderDaySummary() {
-      const d = getDay(state.selectedDate);
-      const totalCosts = d.expenses + d.kmCost;
-      const net = d.gross - totalCosts;
-
+      const day = getDay(state.selectedDate);
+      const t = dayTotals(day);
       document.getElementById("selectedDayText").textContent = fmtDateBR(state.selectedDate);
-      document.getElementById("appsDateLabel").textContent = fmtDateBR(state.selectedDate);
-      document.getElementById("revListDate").textContent = fmtDateBR(state.selectedDate);
-      document.getElementById("expDateLabel").textContent = fmtDateBR(state.selectedDate);
-      document.getElementById("expListDate").textContent = fmtDateBR(state.selectedDate);
-      document.getElementById("anaDateLabel").textContent = fmtDateBR(state.selectedDate);
-
-      document.getElementById("dRev").textContent = fmtMoney(d.gross);
-      document.getElementById("dExp").textContent = fmtMoney(totalCosts);
-      document.getElementById("dProfit").textContent = fmtMoney(net);
-
-      const kmCostTxt = state.hiddenValues
-        ? "•••"
-        : d.kmCost.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-
-      document.getElementById("dMeta").textContent =
-        `${d.rides} corridas · ${fmtKm(d.km)} (custo KM: ${kmCostTxt}) · ${fmtDuration(d.seconds)}`;
-    }
-
-    function renderLists() {
-      const d = getDay(state.selectedDate);
-      const revEl = document.getElementById("revenuesList");
-      if (!d.revenues.length) {
-        revEl.innerHTML = `<p style="color:var(--muted);font-size:13px;margin:0;">Nenhuma receita nesta data.</p>`;
-      } else {
-        revEl.innerHTML = d.revenues.map(r => `
-          <div class="list-item">
-            <div>
-              <strong>${r.app}</strong> · <span style="color:var(--muted);font-size:12px;">${r.cnt} corridas</span>
-            </div>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <strong style="color:var(--green-metric);">${fmtMoney(r.val)}</strong>
-              <button class="btn-del" onclick="removeRevenue('${r.id}')">✕</button>
-            </div>
-          </div>
-        `).join("");
-      }
-
-      const expEl = document.getElementById("expensesList");
-      if (!d.expensesList.length) {
-        expEl.innerHTML = `<p style="color:var(--muted);font-size:13px;margin:0;">Nenhuma despesa nesta data.</p>`;
-      } else {
-        expEl.innerHTML = d.expensesList.map(e => `
-          <div class="list-item">
-            <div>
-              <strong>${e.cat}</strong>${e.note ? ` · <span style="color:var(--muted);font-size:12px;">${e.note}</span>` : ""}
-            </div>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <strong style="color:var(--red-metric);">-${fmtMoney(e.val)}</strong>
-              <button class="btn-del" onclick="removeExpense('${e.id}')">✕</button>
-            </div>
-          </div>
-        `).join("");
-      }
-    }
-
-    function renderAnalysis() {
-      const d = getDay(state.selectedDate);
-      const apps = ["99 Food", "Keeta", "iFood", "Verdin"];
-      const totalGross = d.gross || 1;
-      const box = document.getElementById("appBreakdown");
-
-      box.innerHTML = apps.map(appName => {
-        const items = d.revenues.filter(r => r.app === appName);
-        const sumVal = items.reduce((a, b) => a + b.val, 0);
-        const sumCnt = items.reduce((a, b) => a + b.cnt, 0);
-        const pct = Math.min(100, Math.round((sumVal / totalGross) * 100));
-
-        return `
-          <div class="bar-row">
-            <div class="bar-top">
-              <span><strong>${appName}</strong> (${sumCnt} corr.)</span>
-              <span>${fmtMoney(sumVal)} (${pct}%)</span>
-            </div>
-            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
-          </div>
-        `;
-      }).join("");
+      document.getElementById("dRev").textContent = fmtMoney(t.rev);
+      document.getElementById("dExp").textContent = fmtMoney(t.exp);
+      document.getElementById("dProfit").textContent = fmtMoney(t.profit);
+      document.getElementById("dMeta").textContent = `${t.rides} corridas · ${fmtKm(t.km)} · ${fmtDuration(day.seconds)}`;
     }
 
     function renderShiftUI() {
-      const pill = document.getElementById("shiftPill");
-      const btn = document.getElementById("startBtn");
-      if (state.shiftRunning) {
-        pill.classList.add("active");
-        document.getElementById("shiftStatusText").textContent = "Em turno";
-        btn.classList.add("running");
-        document.getElementById("startIcon").textContent = "❚❚";
-        document.getElementById("startLabel").textContent = "PAUSAR TURNO";
-      } else {
-        pill.classList.remove("active");
-        document.getElementById("shiftStatusText").textContent = "Turno parado";
-        btn.classList.remove("running");
-        document.getElementById("startIcon").textContent = "▷";
-        document.getElementById("startLabel").textContent = "COMEÇAR TURNO";
-      }
+      document.getElementById("shiftPill").classList.toggle("active", state.shiftRunning);
+      document.getElementById("shiftStatusText").textContent = state.shiftRunning ? "Turno ativo" : "Turno parado";
+      document.getElementById("startBtn").classList.toggle("running", state.shiftRunning);
+      document.getElementById("startIcon").textContent = state.shiftRunning ? "❚❚" : "▷";
+      document.getElementById("startLabel").textContent = state.shiftRunning ? "PAUSAR TURNO" : "COMEÇAR TURNO";
+    }
+
+    function renderLists() {
+      const day = getDay(state.selectedDate);
+      const dBR = fmtDateBR(state.selectedDate);
+      ["appsDateLabel", "revListDate", "expDateLabel", "expListDate", "anaDateLabel"].forEach(id => { document.getElementById(id).textContent = dBR; });
+
+      document.getElementById("revenuesList").innerHTML = day.revenues.length
+        ? day.revenues.map(r => `<div class="list-item"><div><strong>${r.app}</strong> · ${r.cnt} corridas</div><div style="display:flex;gap:6px;align-items:center;"><span class="val-rev">${fmtMoney(r.val)}</span><button class="btn-del" onclick="removeRevenue('${r.id}')">✕</button></div></div>`).join("")
+        : `<p style="color:var(--muted);font-size:13px;margin:0;">Nenhuma receita nesta data.</p>`;
+
+      document.getElementById("expensesList").innerHTML = day.expensesList.length
+        ? day.expensesList.map(e => `<div class="list-item"><div><strong>${e.cat}</strong>${e.note ? `<div style="font-size:11px;color:var(--muted);">${e.note}</div>` : ""}</div><div style="display:flex;gap:6px;align-items:center;"><span class="val-exp">${fmtMoney(e.val)}</span><button class="btn-secondary" style="padding:4px 8px;font-size:11px;" onclick="startEditExpense('${e.id}')">Editar</button><button class="btn-del" onclick="removeExpense('${e.id}')">✕</button></div></div>`).join("")
+        : `<p style="color:var(--muted);font-size:13px;margin:0;">Nenhuma despesa nesta data.</p>`;
+    }
+
+    function renderAnalysis() {
+      const day = getDay(state.selectedDate);
+      const byApp = Object.fromEntries(APPS.map(a => [a, 0]));
+      day.revenues.forEach(r => { if (byApp[r.app] !== undefined) byApp[r.app] += r.val; });
+      const maxVal = Math.max(1, ...Object.values(byApp));
+      document.getElementById("appBreakdown").innerHTML = APPS.map(a => `<div class="bar-row"><div class="bar-top"><span>${a}</span><strong>${fmtMoney(byApp[a])}</strong></div><div class="bar-track"><div class="bar-fill" style="width:${(byApp[a] / maxVal) * 100}%"></div></div></div>`).join("");
+
+      const year = state.selectedMonth.slice(0, 4);
+      const yearTotals = Object.fromEntries(APPS.map(a => [a, 0]));
+      Object.keys(state.days).filter(d => d.startsWith(year + "-")).forEach(d => {
+        (state.days[d].revenues || []).forEach(r => { if (yearTotals[r.app] !== undefined) yearTotals[r.app] += r.val; });
+      });
+      document.getElementById("annualIrBox").innerHTML = `<table><thead><tr><th>App (${year})</th><th>Total</th><th>10% IR</th></tr></thead><tbody>${APPS.map(a => `<tr><td>${a}</td><td>${fmtMoney(yearTotals[a])}</td><td>${fmtMoney(yearTotals[a] * 0.1)}</td></tr>`).join("")}</tbody></table>`;
     }
 
     function renderAll() {
       renderMonthSummary();
       renderDaySummary();
-      renderLists();
       renderShiftUI();
-    }
-
-    function updateClock() {
-      const now = new Date();
-      document.getElementById("clockText").textContent =
-        now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+      renderLists();
+      renderAnalysis();
     }
 
     document.getElementById("activeDateInput").value = state.selectedDate;
     document.getElementById("monthPicker").value = state.selectedMonth;
     const initDay = getDay(state.selectedDate);
-    if (initDay.lastOdoStart !== "") {
-      document.getElementById("odoStart").value = initDay.lastOdoStart;
-    }
-
-    updateClock();
-    setInterval(updateClock, 15000);
+    if (initDay.lastOdoStart !== "") document.getElementById("odoStart").value = initDay.lastOdoStart;
     if (state.shiftRunning) startTimer();
+    setInterval(() => { document.getElementById("clockText").textContent = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); }, 1000);
+    document.getElementById("clockText").textContent = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
     renderAll();
     previewOdometer();
   </script>
